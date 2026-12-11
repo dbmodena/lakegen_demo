@@ -124,6 +124,8 @@ class RetrievalExperimentConfig(FrozenModel):
     pneuma_column_name_weight: float = Field(default=2.0, ge=0.0)
     pneuma_cell_weight: float = Field(default=1.0, ge=0.0)
     pneuma_value_scan_weight: float = Field(default=0.0, ge=0.0, le=1.0)
+    pneuma_documents: int | None = Field(default=None, gt=0)
+    pneuma_pool_multiplier: int | None = Field(default=None, gt=0)
     duckdb_max_files: int = Field(default=250, gt=0)
     duckdb_max_columns_per_file: int = Field(default=40, gt=0)
     duckdb_sample_rows: int = Field(default=3, gt=0)

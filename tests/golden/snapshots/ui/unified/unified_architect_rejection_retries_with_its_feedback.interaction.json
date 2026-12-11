@@ -5,7 +5,7 @@
       "type": "run"
     },
     {
-      "output": "**Keywords used:** `parks`, `district`\n\n**Tables selected:** \n\n**Reasoning:**\nREJECT_KEYWORDS: the candidates lack the district column\n\n- Tokens: `5`\n\n***Full agent activity log:***\n\n\n\n",
+      "output": "**Keywords used:** `parks`, `district`\n\n**Selected tables**\n\n_No tables selected._\n\n**Why these tables**\n\nREJECT_KEYWORDS: the candidates lack the district column\n\n- Total tokens: `5`",
       "step_done": "Phase 1 & 2 (Unified Architect & Search)"
     },
     {
@@ -13,31 +13,23 @@
       "type": "run"
     },
     {
-      "output": "**Keywords used:** `parks`\n\n**Tables selected:** `kept.csv`\n\n**Reasoning:**\nSelected.\n\n- Tokens: `5`\n\n***Full agent activity log:***\n\n\n\n",
+      "output": "**Keywords used:** `parks`\n\n**Selected tables**\n\n- `kept.csv`\n\n**Why these tables**\n\nSelected.\n\n- Total tokens: `5`",
       "step_done": "Phase 1 & 2 (Unified Architect & Search)"
     },
     {
       "answer": "approve",
-      "ask_choice": "Review selected tables:\n\n**Keywords:** `parks`\n\n**Tables:**\n- `kept.csv`\n\n**Reasoning:**\nSelected.",
+      "ask_choice": "Review selected tables:\n\n**Keywords used:** `parks`\n\n- `kept.csv`\n\n**Reasoning:** Selected.",
       "buttons": [
-        "Approve Selection",
-        "Recalculate (change hint)"
+        "Approve and run code",
+        "Recalculate tables"
       ]
-    },
-    {
-      "open": false,
-      "output": "**Keywords used:** `parks`\n\n**Tables selected:** `kept.csv`\n\n**Reasoning:**\nSelected.\n\n- Tokens: `5`\n\n***Full agent activity log:***\n\n\n\n",
-      "step_update": "Phase 1 & 2 (Unified Architect & Search)"
     },
     {
       "step": "Phase 3 - Code Generation & Execution",
       "type": "run"
     },
     {
-      "stream": "\n\n## Attempt 1\n"
-    },
-    {
-      "output": "### Attempt 1 - success\n\n```text\n42\n```\n\n- tokens: `6`",
+      "output": "**Attempt 1 · success** · tokens `6`\n\n```text\n42\n```",
       "step_done": "Phase 3 - Code Generation & Execution"
     },
     {
@@ -45,7 +37,7 @@
       "type": "llm"
     },
     {
-      "output": "There are 42 parks.",
+      "output": "",
       "step_done": "Phase 4 - Synthesis"
     },
     {
@@ -53,7 +45,7 @@
         "generated_code.py",
         "execution_output.txt"
       ],
-      "message": "### Final Result\nThere are 42 parks.\n\n**Code generation and execution attempts**\n- Attempt `1`: success; tokens: `6`\n\n- Total tokens: `6`\n\n**Synthesized answer**\n\n- Tokens: `3`"
+      "message": "There are 42 parks.\n\nFiles: generated_code.py · execution_output.txt\n\n_Tokens: discovery 10 · code 6 · answer 3_"
     }
   ]
 }

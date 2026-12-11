@@ -28,6 +28,7 @@ MODELS = (
     "together.gpt-oss-120b",
     "dedicated.gpt-oss-20b",
     "dedicated.gpt-oss-20b-2",
+    "local.gpt-oss-20b",
     "dedicated.qwen3.8-27b",
 )
 
@@ -111,6 +112,7 @@ def test_models_and_their_provider_ids():
     assert models_by_provider("oci_dedicated") == {
         "dedicated.gpt-oss-20b": "dedicated.gpt-oss-20b",
         "dedicated.gpt-oss-20b-2": "dedicated.gpt-oss-20b-2",
+        "local.gpt-oss-20b": "local.gpt-oss-20b",
         "dedicated.qwen3.8-27b": "dedicated.qwen3.8-27b",
     }
     assert groq_models() == {"openai.gpt-oss-120b": "openai/gpt-oss-120b"}

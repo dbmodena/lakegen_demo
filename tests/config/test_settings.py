@@ -67,6 +67,21 @@ def test_optional_int_reads_blank_as_no_cap():
     assert optional_int(" 12 ", None) == 12
 
 
+def test_the_table_load_limit_is_off_unless_set(monkeypatch):
+    assert get_settings().max_table_load_gb is None
+    monkeypatch.setenv("LAKEGEN_MAX_TABLE_LOAD_GB", " ")
+    assert get_settings().max_table_load_gb is None
+    monkeypatch.setenv("LAKEGEN_MAX_TABLE_LOAD_GB", " 16 ")
+    assert get_settings().max_table_load_gb == 16.0
+
+
+@pytest.mark.parametrize("raw", ["sixteen", "0", "-3", "nan"])
+def test_a_table_load_limit_that_is_not_a_positive_number_raises(monkeypatch, raw):
+    monkeypatch.setenv("LAKEGEN_MAX_TABLE_LOAD_GB", raw)
+    with pytest.raises(ValueError, match="LAKEGEN_MAX_TABLE_LOAD_GB"):
+        get_settings()
+
+
 def test_defaults_match_the_documented_ones(tmp_path):
     found = get_settings()
     # The suite itself points the state root at a temporary directory.
@@ -82,7 +97,7 @@ def test_defaults_match_the_documented_ones(tmp_path):
     assert knobs["rerank_model"] == "cohere.rerank-v4.0-fast"
     assert knobs["pneuma_index_name"] == "lakegen-cohere-v4-1024"
     assert knobs["scan_workers"] == 16 and knobs["grep_max_files"] is None
-    assert len(knobs) == 40
+    assert len(knobs) == 42
 
 
 def test_values_are_read_at_call_time(monkeypatch):

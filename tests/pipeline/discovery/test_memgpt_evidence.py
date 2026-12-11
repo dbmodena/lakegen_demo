@@ -1,4 +1,4 @@
-"""The MemGPT selector's evidence profile and portal requirement on small tables (experiments/profile_lab)."""
+"""The MemGPT selector's evidence profile and portal requirement on small tables (legacy/experiments/profile_lab)."""
 
 from __future__ import annotations
 

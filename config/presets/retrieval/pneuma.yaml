@@ -6,3 +6,5 @@ retrieval:
     timeout_seconds: 120
     entity_model: null
     value_scan_weight: 0.0
+    documents: null          # Pneuma's k, documents asked for; null = top_k (several documents per table)
+    pool_multiplier: null    # Pneuma's n, each branch's pool as a multiple of k; null = candidate_multiplier

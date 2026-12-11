@@ -13,7 +13,7 @@ import re
 import subprocess
 import sys
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -22,6 +22,7 @@ from llama_index.core.llms import LLM, ChatMessage
 
 from lakegen.config import paths
 from lakegen.config.experiment import CoderContextLevel
+from lakegen.config.settings import get_settings
 from lakegen.datastructures.types import SolrMetadata
 from lakegen.llm.prompts import PromptManager
 from lakegen.llm.token_usage import (
@@ -38,7 +39,13 @@ from lakegen.pipeline.evaluation.code import (
     extract_evaluation_payload,
 )
 from lakegen.utils.merge_limits import MERGE_BLOWUP_FACTOR, MERGE_BLOWUP_MIN_ROWS
-from lakegen.utils.table_io import read_table, table_load_command
+from lakegen.utils.table_io import (
+    iter_table_chunks,
+    read_table,
+    stream_in_process,
+    table_load_command,
+    too_large,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -171,6 +178,37 @@ _lakegen_pd_guard.merge = _lakegen_guarded_pd_merge
     "__FACTOR__", str(MERGE_BLOWUP_FACTOR)
 )
 
+# Appended to the merge guard when selected tables must not be read whole
+# (LAKEGEN_MAX_TABLE_LOAD_GB): pandas' readers refuse those tables' paths,
+# resolved as the operating system resolves them; any other read is unchanged.
+_LOAD_GUARD_TEMPLATE = """
+import os as _lakegen_os_guard
+
+_lakegen_refused_loads = __REFUSED__
+
+
+def _lakegen_guard_reader(reader):
+    def _lakegen_guarded_reader(*args, **kwargs):
+        source = args[0] if args else kwargs.get("filepath_or_buffer", kwargs.get("path"))
+        try:
+            resolved = _lakegen_os_guard.path.realpath(source)
+        except (TypeError, ValueError, OSError):
+            resolved = None
+        if isinstance(resolved, str) and resolved in _lakegen_refused_loads:
+            raise RuntimeError(_lakegen_refused_loads[resolved])
+        return reader(*args, **kwargs)
+
+    return _lakegen_guarded_reader
+
+
+for _lakegen_reader_name in ("read_csv", "read_parquet", "read_table"):
+    setattr(
+        _lakegen_pd_guard,
+        _lakegen_reader_name,
+        _lakegen_guard_reader(getattr(_lakegen_pd_guard, _lakegen_reader_name)),
+    )
+"""
+
 
 def _extract_code(code_raw: str) -> str:
     match = re.search(r"```python\n(.*?)\n```", code_raw, re.DOTALL)
@@ -256,7 +294,27 @@ def _rejected_tables_reason(code_raw: str) -> str:
     return "Tables rejected by model."
 
 
-def _keyerror_repair_hint(code: str, col_name: str, detail: str) -> str:
+def _load_guard_preamble(refused_loads: Mapping[str, str]) -> str:
+    """The reader guard added to the preamble when selected tables must not be read whole.
+
+    pandas' ``read_csv``, ``read_parquet`` and ``read_table`` raise
+    ``TABLE_TOO_LARGE`` for a path that resolves to one of these tables, however
+    the code built the path (a variable, an f-string, a join): the preflight
+    checks only literal paths. Every other read goes through unchanged.
+
+    Args:
+        refused_loads: Resolved table path -> what the coder is told about it.
+
+    Returns:
+        The code, to append to the merge guard.
+    """
+    refusals = {path: f"TABLE_TOO_LARGE: {message}" for path, message in refused_loads.items()}
+    return _LOAD_GUARD_TEMPLATE.replace("__REFUSED__", repr(refusals))
+
+
+def _keyerror_repair_hint(
+    code: str, col_name: str, detail: str, *, preamble: str = _CARTESIAN_GUARD_PREAMBLE
+) -> str:
     """Point a KeyError at the intermediate frame, not only the source schema.
 
     A column present in the source file can still be missing at the failing
@@ -267,6 +325,7 @@ def _keyerror_repair_hint(code: str, col_name: str, detail: str) -> str:
         code: The executed code, without the merge-guard preamble.
         col_name: The missing column as the KeyError names it, possibly quoted.
         detail: The traceback, read for the failing line number.
+        preamble: The guards the script started with, whose lines the traceback counts.
 
     Returns:
         The hint: the generic advice, the failing line when the traceback
@@ -279,7 +338,7 @@ def _keyerror_repair_hint(code: str, col_name: str, detail: str) -> str:
         "or turned into the index by an earlier step. Fix the reference using "
         "the columns the intermediate dataframe actually has at that point."
     ]
-    offset = (_CARTESIAN_GUARD_PREAMBLE + "\n\n").count("\n")
+    offset = (preamble + "\n\n").count("\n")
     line_numbers = [int(number) for number in re.findall(r'script\.py", line (\d+)', detail)]
     code_lines = code.splitlines()
     if line_numbers and 0 < line_numbers[-1] - offset <= len(code_lines):
@@ -296,7 +355,22 @@ def _keyerror_repair_hint(code: str, col_name: str, detail: str) -> str:
     return " ".join(parts)
 
 
-def _execute_code(code_raw: str, run_dir: Path | None = None):
+def _execute_code(
+    code_raw: str,
+    run_dir: Path | None = None,
+    refused_loads: Mapping[str, str] | None = None,
+):
+    """Run the code in a subprocess behind the merge guard; ``(output, error, code)``.
+
+    Args:
+        code_raw: The code, possibly fenced.
+        run_dir: Where the script is written; a fresh directory when None.
+        refused_loads: Resolved path -> refusal of the tables the code must not read
+            whole; when given, pandas' readers refuse them (``_load_guard_preamble``).
+
+    Returns:
+        The printed output or None, the error or None, and the code as run.
+    """
     code = _extract_code(code_raw)
 
     forbidden = ["import os", "import sys", "import shutil", "subprocess", "eval(", "exec("]
@@ -312,7 +386,10 @@ def _execute_code(code_raw: str, run_dir: Path | None = None):
     coding_dir = run_dir or paths.coding_dir() / uuid.uuid4().hex
     coding_dir.mkdir(parents=True, exist_ok=True)
     fp = coding_dir / "script.py"
-    fp.write_text(_CARTESIAN_GUARD_PREAMBLE + "\n\n" + code, encoding="utf-8")
+    preamble = _CARTESIAN_GUARD_PREAMBLE
+    if refused_loads:
+        preamble += _load_guard_preamble(refused_loads)
+    fp.write_text(preamble + "\n\n" + code, encoding="utf-8")
 
     try:
         result = subprocess.run(
@@ -330,12 +407,15 @@ def _execute_code(code_raw: str, run_dir: Path | None = None):
         detail = result.stderr.strip() or result.stdout.strip()
 
         # Enhanced Error Parsing for Pandas
-        if "KeyError:" in detail:
+        refused_load = re.findall(r"TABLE_TOO_LARGE: (.*)", detail)
+        if refused_load:
+            error_msg = f"FATAL ERROR: TABLE_TOO_LARGE: {refused_load[-1].strip()}"
+        elif "KeyError:" in detail:
             match = re.search(r"KeyError:\s*(.*)", detail)
             col_name = match.group(1).strip() if match else "Unknown"
             error_msg = (
                 f"FATAL ERROR: KeyError for column {col_name}. "
-                + _keyerror_repair_hint(code, col_name, detail)
+                + _keyerror_repair_hint(code, col_name, detail, preamble=preamble)
                 + f"\n\nFull Traceback:\n{detail[-500:]}"
             )
         elif "FileNotFoundError:" in detail:
@@ -414,30 +494,39 @@ def _temporal_value_profile(
     """
     if not temporal_columns:
         return []
+    columns = temporal_columns[:12]
     try:
-        frame = read_table(filepath, columns=temporal_columns[:12])
+        if stream_in_process(filepath, get_settings().max_inprocess_load_gb):
+            total, nulls, distinct = _streamed_distinct(filepath, columns, max_listed)
+        else:
+            frame = read_table(filepath, columns=columns)
+            total, nulls, distinct = len(frame), {}, {}
+            for column in frame.columns:
+                values = frame[column].dropna()
+                nulls[column] = len(frame) - len(values)
+                distinct[column] = list(values.astype(str).unique())
     except Exception:
         logger.debug("No full-file value profile for %s", filepath, exc_info=True)
         return []
     lines: list[str] = []
-    for column in frame.columns:
-        values = frame[column].dropna()
-        distinct = values.astype(str).unique()
-        null_count = len(frame) - len(values)
-        if len(distinct) == 1 and null_count:
+    for column, values in distinct.items():
+        null_count = nulls[column]
+        if values is None:
+            continue
+        if len(values) == 1 and null_count:
             lines.append(
-                f"     - {column}: only non-null value is {distinct[0]!r}, "
-                f"{null_count}/{len(frame)} rows null (presence flag: the value "
+                f"     - {column}: only non-null value is {values[0]!r}, "
+                f"{null_count}/{total} rows null (presence flag: the value "
                 "marks the rows that have the attribute)"
             )
-        elif len(distinct) == 1:
+        elif len(values) == 1:
             date_like = bool(
                 re.search(
-                    r"(?:19|20)\d{2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/](?:19|20)\d{2}", distinct[0]
+                    r"(?:19|20)\d{2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/](?:19|20)\d{2}", values[0]
                 )
             )
             lines.append(
-                f"     - {column}: every row = {distinct[0]!r}"
+                f"     - {column}: every row = {values[0]!r}"
                 + (
                     " (snapshot/edition date stamp; a question 'as of' this "
                     "date is satisfied by all rows and needs no row filter)"
@@ -445,13 +534,72 @@ def _temporal_value_profile(
                     else " (constant; not a discriminating filter)"
                 )
             )
-        elif 1 < len(distinct) <= max_listed:
-            lines.append(
-                f"     - {column}: {len(distinct)} distinct values {sorted(distinct.tolist())}"
-            )
+        elif 1 < len(values) <= max_listed:
+            lines.append(f"     - {column}: {len(values)} distinct values {sorted(values)}")
     if lines:
         lines.insert(0, "   Full-file value profile:")
     return lines
+
+
+def _streamed_distinct(
+    filepath: Path, columns: list[str], max_listed: int
+) -> tuple[int, dict[str, int], dict[str, list[str] | None]]:
+    """Row count, null counts and distinct values (as text) of columns, read in chunks.
+
+    The text is what a whole read gives: an integer column of a Parquet file is read
+    whole as floats when it has a null anywhere (``1.0``), while a chunk without
+    nulls reads it as integers (``1``), so its values are kept as numbers and
+    written out at the end. A column's distinct values are None once it has more
+    than ``max_listed``: the profile says nothing about it then, as for a whole read.
+
+    Args:
+        filepath: The table file.
+        columns: The columns to profile.
+        max_listed: The most distinct values a column may have and still be listed.
+
+    Returns:
+        The row count, the null count per column, and the distinct values per
+        column in first-seen order (None when there are more than ``max_listed``).
+    """
+    integer_columns: set[str] = set()
+    if filepath.suffix.casefold() in {".parquet", ".pq"}:
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+
+        schema = pq.read_schema(filepath)
+        integer_columns = {
+            column
+            for column in columns
+            if column in schema.names and pa.types.is_integer(schema.field(column).type)
+        }
+    total = 0
+    nulls: dict[str, int] = {}
+    seen: dict[str, dict[Any, None] | None] = {}
+    for chunk in iter_table_chunks(filepath, columns=columns):
+        total += len(chunk)
+        for column in chunk.columns:
+            values = chunk[column].dropna()
+            nulls[column] = nulls.get(column, 0) + len(chunk) - len(values)
+            known = seen.setdefault(column, {})
+            if known is None:
+                continue
+            if column in integer_columns:
+                known.update(dict.fromkeys(int(value) for value in values.unique()))
+            else:
+                known.update(dict.fromkeys(values.astype(str).unique()))
+            if len(known) > max_listed:
+                seen[column] = None
+    distinct: dict[str, list[str] | None] = {}
+    for column, known in seen.items():
+        if known is None:
+            distinct[column] = None
+        elif column in integer_columns:
+            distinct[column] = [
+                str(float(value)) if nulls[column] else str(value) for value in known
+            ]
+        else:
+            distinct[column] = list(known)
+    return total, nulls, distinct
 
 
 def _resource_lines(metadata: dict[str, Any]) -> list[str]:
@@ -589,7 +737,9 @@ def _build_coder_tables_info(
     catalogue lines, the exact columns, column semantics and a note on
     ambiguous temporal columns; ``FULL`` adds a 500-row sample read, the
     full-file profile of temporal and constant columns, the data-quality
-    findings and two sample rows.
+    findings and two sample rows. A table too large to read whole
+    (``LAKEGEN_MAX_TABLE_LOAD_GB``) is marked NOT LOADABLE under its load
+    command, at every level, and gets no full-file profile.
 
     Args:
         tables: The selected table file names, relative to ``csv_dir``.
@@ -601,12 +751,16 @@ def _build_coder_tables_info(
         The context as text, starting with "AVAILABLE TABLES:".
     """
     profile_sample_rows = 500
+    load_limit_gb = get_settings().max_table_load_gb
 
     info_lines = ["AVAILABLE TABLES:"]
     for idx, fn in enumerate(tables, 1):
         filepath = Path(csv_dir) / fn.strip()
         load_cmd = table_load_command(filepath)
         info_lines.append(f"{idx}. LOAD: {load_cmd}")
+        refusal = too_large(filepath, load_limit_gb, name=fn.strip())
+        if refusal is not None:
+            info_lines.append(f"   NOT LOADABLE: {refusal.message}")
 
         if context_level == CoderContextLevel.MINIMAL:
             continue
@@ -640,11 +794,12 @@ def _build_coder_tables_info(
         sample_constant = [
             str(column) for column in df.columns if len(df) and df[column].nunique(dropna=True) == 1
         ]
-        info_lines.extend(
-            _temporal_value_profile(
-                filepath, list(dict.fromkeys([*temporal_candidates, *sample_constant]))
+        if refusal is None:  # the profile reads its columns over the whole file
+            info_lines.extend(
+                _temporal_value_profile(
+                    filepath, list(dict.fromkeys([*temporal_candidates, *sample_constant]))
+                )
             )
-        )
         info_lines.extend(_data_quality_lines(df))
         info_lines.extend(_sample_lines(df))
 
@@ -1208,12 +1363,18 @@ def _run_coder_agent(
     from lakegen.llm.agent_activity import AgentStall
     from lakegen.llm.agent_runner import run_agent_workflow
 
+    streamed = ""
+
     def emit_stream(delta: str) -> None:
+        # A placeholder's markdown() takes the whole text so far, as the keyword
+        # writer hands it, not the newest piece.
+        nonlocal streamed
         if not delta:
             return
         print(delta, end="", flush=True)
+        streamed += delta
         if stream_placeholder is not None:
-            stream_placeholder.markdown(delta)
+            stream_placeholder.markdown(streamed)
 
     try:
         response = run_agent_workflow(

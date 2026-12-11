@@ -1,8 +1,10 @@
+from lakegen.datastructures.evaluation import EvaluationContext
 from lakegen.pipeline.evaluation.code import (
     EVALUATION_MARKER,
     evaluate_code_result,
     extract_evaluation_payload,
     lenient_result_match,
+    matched_reference,
     summarize_code_evaluations,
 )
 
@@ -347,6 +349,57 @@ def test_list_uses_item_metrics_instead_of_table_metrics():
     assert "cell_accuracy" not in evaluation
 
 
+def test_plain_list_reference_is_scored_as_one_column():
+    evaluation = evaluate_code_result(
+        expected_result_type="list", reference_result=["a", "b"], actual_result=["b", "a"]
+    )
+
+    assert evaluation["applicable"] is True
+    assert evaluation["exact_result_match"] is True
+    assert evaluation["expected_item_count"] == evaluation["actual_item_count"] == 2
+    assert evaluation["lenient_result_match"] is True
+
+
+def test_plain_list_reference_finds_its_items_among_result_columns():
+    reference = ["SAN RUFFILLO", "SANTO STEFANO", "BORGO PANIGALE"]
+    # The result's own "value" column must not take the list's items by name.
+    actual = [
+        {"zona": "SAN RUFFILLO", "value": 12},
+        {"zona": "SANTO STEFANO", "value": 9},
+        {"zona": "BORGO PANIGALE", "value": 7},
+    ]
+
+    evaluation = evaluate_code_result(
+        expected_result_type="list",
+        reference_result=reference,
+        actual_result=actual,
+        expected_description="the three zones with the highest difference",
+    )
+
+    assert evaluation["representation_equivalent_match"] is True
+    assert evaluation["exact_result_match"] is False
+    assert evaluation["lenient_result_match"] is True
+    assert lenient_result_match("list", reference, {"top": [s.lower() for s in reference]})
+
+
+def test_plain_list_reference_rejects_wrong_or_misordered_items():
+    wrong = evaluate_code_result(
+        expected_result_type="list", reference_result=["a", "b"], actual_result=["a", "c"]
+    )
+    misordered = evaluate_code_result(
+        expected_result_type="list",
+        reference_result=["a", "b"],
+        actual_result=["b", "a"],
+        expected_description="sorted by name",
+    )
+
+    assert wrong["representation_equivalent_match"] is False
+    assert wrong["item_recall"] == 0.5
+    assert wrong["lenient_result_match"] is False
+    assert misordered["order_required"] is True
+    assert misordered["representation_equivalent_match"] is False
+
+
 def test_batch_summary_aggregates_only_applicable_code_evaluations():
     results = [
         {
@@ -503,3 +556,109 @@ def test_lenient_match_rejects_extra_rows_missing_columns_and_wrong_values():
     assert not lenient_result_match("table", reference, [{"cat": "A", "n": 3}])
     assert not lenient_result_match("number", [{"result": 853}], 345)
     assert not lenient_result_match("number", [{"result": 5}], list(range(20)))
+
+
+def test_tied_reference_alternatives_are_accepted_and_named():
+    reference = [
+        {"forum": "London", "districts": 33},
+        {"forum": "Essex", "districts": 14},
+        {"forum": "Hampshire & Isle of Wight", "districts": 14},
+    ]
+    alternatives = [
+        [reference[0], reference[1], {"forum": "Lancashire", "districts": 14}],
+        [reference[0], reference[2], {"forum": "Lancashire", "districts": 14}],
+    ]
+    answer = [
+        {"forum": "London", "districts": 33},
+        {"forum": "Essex", "districts": 14},
+        {"forum": "Lancashire", "districts": 14},
+    ]
+
+    without = evaluate_code_result(
+        expected_result_type="table", reference_result=reference, actual_result=answer
+    )
+    with_alternatives = evaluate_code_result(
+        expected_result_type="table",
+        reference_result=reference,
+        actual_result=answer,
+        reference_alternatives=alternatives,
+    )
+
+    assert not without["exact_result_match"]
+    assert without["matched_reference"] == "reference"
+    assert with_alternatives["exact_result_match"]
+    assert with_alternatives["matched_reference"] == "alternative_0"
+    assert with_alternatives["reference_alternative_count"] == 2
+    assert matched_reference(with_alternatives, reference, alternatives) == alternatives[0]
+
+
+def test_reference_match_is_kept_when_alternatives_do_not_match_better():
+    evaluation = evaluate_code_result(
+        expected_result_type="number",
+        reference_result=12,
+        actual_result=12,
+        reference_alternatives=[13],
+    )
+
+    assert evaluation["exact_result_match"]
+    assert evaluation["matched_reference"] == "reference"
+    assert matched_reference(evaluation, 12, [13]) == 12
+
+
+def test_evaluation_context_reads_reference_alternatives():
+    context = EvaluationContext.from_log_context(
+        {"SOURCE_REFERENCE_RESULT": 1, "SOURCE_REFERENCE_ALTERNATIVES": [2, 3]}
+    )
+    empty = EvaluationContext.from_log_context({"SOURCE_REFERENCE_RESULT": 1})
+
+    assert context.reference_alternatives == [2, 3]
+    assert empty.reference_alternatives == []
+
+
+def test_a_large_shuffled_result_is_paired_in_linear_time():
+    # TARGET's bird_406 has 278,230 reference rows: pairing them value by value took days.
+    reference = [{"id": index % 9_000, "name": f"card {index % 9_000}"} for index in range(60_000)]
+    result = list(reversed(reference))
+
+    evaluation = evaluate_code_result(
+        expected_result_type="table", reference_result=reference, actual_result=result
+    )
+    wrong = evaluate_code_result(
+        expected_result_type="table",
+        reference_result=reference,
+        actual_result=[{"id": row["id"] + 1, "name": row["name"]} for row in reference],
+    )
+
+    assert evaluation["exact_result_match"] and evaluation["lenient_result_match"]
+    assert "approximate_matching" not in evaluation
+    assert not wrong["representation_equivalent_match"] and not wrong["lenient_result_match"]
+    # Ids shifted by one: no row pairs whole; 60,000 x 60,000 leftover rows are too many to
+    # compare one by one, so their cells are paired on single columns, approximately (about
+    # one equal cell in two: the id or the name).
+    assert wrong["row_recall"] == 0.0
+    assert wrong["approximate_matching"] is True
+    assert 0.4 < wrong["cell_accuracy"] <= 0.5
+
+
+def test_numbers_within_tolerance_of_each_other_are_still_compared_pair_by_pair():
+    reference = [{"value": 1.5, "n": 1}, {"value": 1.5000000001, "n": 2}, {"value": "50%", "n": 3}]
+    result = [{"value": 1.5000000002, "n": 2}, {"value": 0.5, "n": 3}, {"value": 1.5, "n": 1}]
+
+    evaluation = evaluate_code_result(
+        expected_result_type="table", reference_result=reference, actual_result=result
+    )
+
+    assert evaluation["representation_equivalent_match"]
+    assert "approximate_matching" not in evaluation
+
+
+def test_a_result_too_large_to_compare_pair_by_pair_is_paired_on_rounded_numbers():
+    reference = [{"value": 1 + index * 1e-7} for index in range(6_000)]
+    result = list(reversed(reference))
+
+    evaluation = evaluate_code_result(
+        expected_result_type="table", reference_result=reference, actual_result=result
+    )
+
+    assert evaluation["representation_equivalent_match"]
+    assert evaluation["approximate_matching"] is True

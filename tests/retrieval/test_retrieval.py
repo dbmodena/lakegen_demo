@@ -141,6 +141,28 @@ def test_pneuma_retriever_preserves_order_and_maps_documents():
     assert client.calls == [("test-index", "Which tables?", 2, 7, 0.25)]
 
 
+def test_pneuma_documents_and_pool_multiplier_widen_the_request_but_not_the_tables():
+    # Pneuma holds several documents per table: three tables come back as six ids.
+    paths = [f"/tables/{name}.csv" for name in "aabbcc"]
+    client = FakePneuma({"status": "SUCCESS", "data": [{"query": "q", "retrieved_tables": paths}]})
+    documents = {f"/tables/{name}.csv": {"resource_id": name} for name in "abc"}
+    config = RetrievalConfig(
+        mode="pneuma", top_k=2, candidate_multiplier=5, pneuma_documents=6, pneuma_pool_multiplier=2
+    )
+
+    hits = PneumaRetriever(config, documents.get, client=client).retrieve("q", top_k=2)
+
+    assert [hit.document["resource_id"] for hit in hits] == ["a", "b"]
+    assert [call[2:4] for call in client.calls] == [(6, 2)]
+
+
+def test_pneuma_documents_and_pool_multiplier_must_be_positive():
+    with pytest.raises(ValueError, match="pneuma_documents"):
+        RetrievalConfig(pneuma_documents=0)
+    with pytest.raises(ValueError, match="pneuma_pool_multiplier"):
+        RetrievalConfig(pneuma_pool_multiplier=0)
+
+
 def test_pneuma_retriever_without_a_client_builds_the_http_client_of_its_route():
     config = RetrievalConfig(mode="pneuma", pneuma_base_url="http://127.0.0.1:8774/")
 

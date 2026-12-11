@@ -10,7 +10,7 @@ every requirement, best first, with a line on what differs. The selection itself
 runs on it, the alternatives go to the person with the answer. The tables of the alternatives the agent
 never inspected are profiled first (no LLM).
 
-Validated in experiments/alternatives_lab (arm ``vet``, 228 dev questions): the gold selection is the
+Validated in legacy/experiments/alternatives_lab (arm ``vet``, 228 dev questions): the gold selection is the
 selection or an offered alternative in 0.754 of the questions against 0.684 for the selection alone (16 of
 72 misses recovered, of the 23 one change away), at 0.5 alternatives per question, three quarters of them
 accepted by an LLM judge; 0.8 calls and 2.3k tokens per question. Copies of a selected table found on the

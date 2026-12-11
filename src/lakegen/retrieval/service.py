@@ -19,9 +19,11 @@ from lakegen.datastructures.retrieval import (
 )
 from lakegen.llm.embeddings import EmbeddingModel, get_embedding_model
 from lakegen.llm.rerank import OCICohereReranker, Reranker, rerank_hits
+from lakegen.retrieval.grep.catalogue import load_catalogue, shared_resolver
 from lakegen.retrieval.modes import builtin as modes  # noqa: F401  (registers the modes)
 from lakegen.retrieval.modes.duckdb_agentic import DuckDBAgenticRetriever
 from lakegen.retrieval.modes.duckdb_semantic import DuckDBSemanticRetriever
+from lakegen.retrieval.modes.grep import GrepRetriever
 from lakegen.retrieval.modes.hybrid import HybridRetriever, MissingScoreResolver
 from lakegen.retrieval.modes.keyword import KeywordRetriever
 from lakegen.retrieval.modes.pneuma import PneumaRetriever
@@ -104,6 +106,7 @@ class RetrievalService:
         pneuma: The Pneuma branch of the Pneuma modes.
         duckdb_agentic: The DuckDB branch of the DuckDB modes.
         duckdb_semantic: The DuckDB plus semantic branch.
+        grep: The grep branch of the ``grep`` mode.
         branches: The branches above, as the mode's retriever was built from them.
         mode_retriever: The retriever of the configured mode.
 
@@ -193,6 +196,21 @@ class RetrievalService:
             and self.semantic is not None
             else None
         )
+        if config.mode.writes_grep_command and table_dir is None:
+            raise ValueError("grep retrieval requires a local table_dir")
+        self.grep = (
+            GrepRetriever(
+                config,
+                table_dir,
+                # Read once per process: a run builds a new service for every search.
+                pneuma_document_resolver or shared_resolver(solr),
+                catalogue=(
+                    load_catalogue(solr, table_dir) if config.mode.grep_source != "tables" else None
+                ),
+            )
+            if config.mode.writes_grep_command and table_dir is not None
+            else None
+        )
         self.branches = Branches(
             config=config,
             keyword=self.keyword,
@@ -201,6 +219,7 @@ class RetrievalService:
             pneuma=self.pneuma,
             duckdb_agentic=self.duckdb_agentic,
             duckdb_semantic=self.duckdb_semantic,
+            extras={"grep": self.grep} if self.grep is not None else {},
         )
         self.mode_retriever: ModeRetriever = build(config.mode, self.branches)
 

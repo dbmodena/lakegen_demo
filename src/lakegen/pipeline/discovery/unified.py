@@ -15,7 +15,7 @@ for one requirement (``search_for``: OR over the words, KNN over the query, rera
 tables are appended. Once the agent confirms, the contrast, drop and alternatives checks run as in the
 divided round, and the selection is recorded on the round's state the same way.
 
-Measured in experiments/unified_lab (dev1, 228 questions, OCI gpt-oss-20b): exact selections 0.750
+Measured in legacy/experiments/unified_lab (dev1, 228 questions, OCI gpt-oss-20b): exact selections 0.750
 against 0.566 for the agent it replaced (49 fixed / 7 broken, p < 0.001) and 0.768 for the divided
 round (6 / 10, within rerun noise), at 72 s per question against 78 and 97.
 """

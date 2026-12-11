@@ -66,6 +66,8 @@ V2_PATHS: dict[str, str] = {
     "retrieval.pneuma_timeout_seconds": "retrieval.pneuma.timeout_seconds",
     "retrieval.pneuma_entity_model": "retrieval.pneuma.entity_model",
     "retrieval.pneuma_value_scan_weight": "retrieval.pneuma.value_scan_weight",
+    "retrieval.pneuma_documents": "retrieval.pneuma.documents",
+    "retrieval.pneuma_pool_multiplier": "retrieval.pneuma.pool_multiplier",
     "retrieval.pneuma_content_weight": "retrieval.seeker.content_weight",
     "retrieval.pneuma_content_fusion": "retrieval.seeker.content_fusion",
     "retrieval.pneuma_enumerate_tables": "retrieval.seeker.enumerate_tables",

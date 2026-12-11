@@ -69,6 +69,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -147,6 +155,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -227,6 +243,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -305,6 +329,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -385,6 +417,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -463,6 +503,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -543,6 +591,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -621,6 +677,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -701,6 +765,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -767,6 +839,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -847,6 +927,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -925,6 +1013,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -1005,6 +1101,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1084,6 +1188,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1150,6 +1262,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -1230,6 +1350,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1297,6 +1425,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1363,6 +1499,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -1443,6 +1587,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1522,6 +1674,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1588,6 +1748,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -1668,6 +1836,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1746,6 +1922,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -1826,6 +2010,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1905,6 +2097,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -1983,6 +2183,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -2064,6 +2272,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -2142,6 +2358,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -2222,6 +2446,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -2300,6 +2532,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -2380,6 +2620,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -2446,6 +2694,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -2526,6 +2782,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -2604,6 +2868,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -2684,6 +2956,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -2750,6 +3030,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -2830,6 +3118,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -2908,6 +3204,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -2988,6 +3292,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3066,6 +3378,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -3146,6 +3466,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3224,6 +3552,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -3304,6 +3640,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3383,6 +3727,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3450,6 +3802,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3516,6 +3876,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -3596,6 +3964,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3674,6 +4050,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -3754,6 +4138,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3820,6 +4212,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -3900,6 +4300,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -3978,6 +4386,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -4058,6 +4474,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -4136,6 +4560,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -4216,6 +4648,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -4295,6 +4735,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -4361,6 +4809,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -4441,6 +4897,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -4507,6 +4971,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -4587,6 +5059,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -4665,6 +5145,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -4745,6 +5233,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -4811,6 +5307,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -4891,6 +5395,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -4969,6 +5481,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -5049,6 +5569,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -5127,6 +5655,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -5207,6 +5743,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -5285,6 +5829,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -5365,6 +5917,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -5443,6 +6003,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -5523,6 +6091,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -5601,6 +6177,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -5681,6 +6265,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -5747,6 +6339,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -5827,6 +6427,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -5905,6 +6513,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -5985,6 +6601,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -6051,6 +6675,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -6131,6 +6763,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -6209,6 +6849,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -6289,6 +6937,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -6367,6 +7023,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -6447,6 +7111,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -6525,6 +7197,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -6605,6 +7285,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -6671,6 +7359,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -6751,6 +7447,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -6829,6 +7533,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -6909,6 +7621,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -6975,6 +7695,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -7055,6 +7783,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -7133,6 +7869,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -7213,6 +7957,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -7291,6 +8043,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -7371,6 +8131,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -7437,6 +8205,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -7517,6 +8293,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -7595,6 +8379,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -7675,6 +8467,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -7753,6 +8553,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -7833,6 +8641,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -7900,6 +8716,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -7966,6 +8790,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -8046,6 +8878,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -8124,6 +8964,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -8204,6 +9052,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -8282,6 +9138,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -8362,6 +9226,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -8440,6 +9312,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -8520,6 +9400,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -8586,6 +9474,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -8666,6 +9562,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -8744,6 +9648,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -8824,6 +9736,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -8902,6 +9822,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -8982,6 +9910,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -9060,6 +9996,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -9140,6 +10084,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -9218,6 +10170,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -9298,6 +10258,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -9376,6 +10344,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -9456,6 +10432,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -9534,6 +10518,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -9614,6 +10606,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -9692,6 +10692,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -9772,6 +10780,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -9850,6 +10866,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -9930,6 +10954,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10008,6 +11040,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -10088,6 +11128,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10167,6 +11215,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10234,6 +11290,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10300,6 +11364,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -10380,6 +11452,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10458,6 +11538,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -10538,6 +11626,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10616,6 +11712,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -10696,6 +11800,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10774,6 +11886,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -10854,6 +11974,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -10932,6 +12060,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -11012,6 +12148,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -11090,6 +12234,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -11170,6 +12322,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -11248,6 +12408,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -11328,6 +12496,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -11407,6 +12583,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -11473,6 +12657,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -11553,6 +12745,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -11631,6 +12831,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -11711,6 +12919,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -11790,6 +13006,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -11856,6 +13080,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -11936,6 +13168,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12002,6 +13242,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -12070,6 +13318,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12136,6 +13392,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -12216,6 +13480,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12294,6 +13566,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -12374,6 +13654,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12453,6 +13741,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12519,6 +13815,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -12599,6 +13903,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12677,6 +13989,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -12757,6 +14077,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12835,6 +14163,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -12915,6 +14251,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -12994,6 +14338,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -13060,6 +14412,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -13140,6 +14500,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -13218,6 +14586,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -13298,6 +14674,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -13376,6 +14760,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -13456,6 +14848,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -13534,6 +14934,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -13614,6 +15022,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -13692,6 +15108,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -13772,6 +15196,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -13850,6 +15282,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -13930,6 +15370,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14008,6 +15456,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -14088,6 +15544,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14166,6 +15630,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -14246,6 +15718,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14312,6 +15792,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -14392,6 +15880,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14470,6 +15966,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -14550,6 +16054,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14617,6 +16129,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14683,6 +16203,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -14763,6 +16291,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14830,6 +16366,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -14896,6 +16440,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -14976,6 +16528,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -15042,6 +16602,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -15122,6 +16690,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -15200,6 +16776,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -15280,6 +16864,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -15346,6 +16938,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -15426,6 +17026,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -15504,6 +17112,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -15584,6 +17200,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -15662,6 +17286,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -15742,6 +17374,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -15808,6 +17448,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -15888,6 +17536,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -15966,6 +17622,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -16046,6 +17710,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16113,6 +17785,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16179,6 +17859,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -16259,6 +17947,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16325,6 +18021,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -16405,6 +18109,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16484,6 +18196,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16550,6 +18270,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -16630,6 +18358,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16709,6 +18445,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16776,6 +18520,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -16842,6 +18594,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -16922,6 +18682,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -17000,6 +18768,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -17081,6 +18857,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -17147,6 +18931,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -17227,6 +19019,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -17305,6 +19105,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -17385,6 +19193,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -17463,6 +19279,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -17543,6 +19367,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -17621,6 +19453,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -17701,6 +19541,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -17779,6 +19627,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -17859,6 +19715,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -17937,6 +19801,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -18017,6 +19889,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -18095,6 +19975,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",
@@ -18175,6 +20063,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -18254,6 +20150,14 @@
         "loaded": "<absent>",
         "stored": false
       },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
       "tool_access": {
         "loaded": "<absent>",
         "stored": "agentic"
@@ -18332,6 +20236,14 @@
       "orchestrated_memory_enabled": {
         "loaded": "<absent>",
         "stored": false
+      },
+      "retrieval.pneuma_documents": {
+        "loaded": null,
+        "stored": "<absent>"
+      },
+      "retrieval.pneuma_pool_multiplier": {
+        "loaded": null,
+        "stored": "<absent>"
       },
       "tool_access": {
         "loaded": "<absent>",

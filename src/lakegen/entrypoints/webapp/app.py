@@ -14,6 +14,7 @@ import sniffio
 from chainlit.input_widget import Select, Switch
 from chainlit.server import app as chainlit_app
 
+from lakegen.config.retrieval import RetrievalMode
 from lakegen.config.startup import bootstrap_nltk_data, nltk_download_dir
 from lakegen.entrypoints.webapp.i18n import t  # noqa: E402
 from lakegen.entrypoints.webapp.starters import starters_for_core  # noqa: E402
@@ -65,8 +66,7 @@ class AsyncioSniffioMiddleware:
 chainlit_app.add_middleware(AsyncioSniffioMiddleware)
 
 
-def _settings_widgets(runtime: RuntimeSettings | None = None) -> list:
-    runtime = runtime or RuntimeSettings.default()
+def _settings_widgets(runtime: RuntimeSettings) -> list:
     return [
         Select(
             id="model_name",
@@ -76,13 +76,13 @@ def _settings_widgets(runtime: RuntimeSettings | None = None) -> list:
         ),
         Select(
             id="retrieval_mode",
-            label="Table retriever",
+            label=t("settings.retriever"),
             items=RETRIEVAL_MODE_ITEMS,
             initial_value=runtime.retrieval.mode,
         ),
         Switch(
             id="use_unified_agent",
-            label="Use Unified Agent (Phase 1 & 2)",
+            label=t("settings.unified_agent"),
             initial=runtime.use_unified_agent,
         ),
     ]
@@ -93,6 +93,16 @@ def _selected_solr_core() -> str:
     if chat_profile in SOLR_CORE_OPTIONS:
         return chat_profile
     return RuntimeSettings.default().solr_core
+
+
+def _settings_summary(runtime: RuntimeSettings) -> str:
+    model_titles = {name: title for title, name in MODEL_ITEMS.items()}
+    return t(
+        "app.settings_updated",
+        model=model_titles.get(runtime.model_name, runtime.model_name),
+        retriever=RetrievalMode(runtime.retrieval.mode).label,
+        agent_mode="unified" if runtime.use_unified_agent else "divided",
+    )
 
 
 @cl.set_chat_profiles  # type: ignore
@@ -131,21 +141,12 @@ async def on_chat_start() -> None:
             ).send()
             return
 
-        session = get_session()
-
-        selected_solr_core = _selected_solr_core()
-        runtime = RuntimeSettings.from_chainlit_settings(
-            {},
-            solr_core=selected_solr_core,
+        solr_core = _selected_solr_core()
+        defaults = RuntimeSettings.from_chainlit_settings({}, solr_core=solr_core)
+        settings = await cl.ChatSettings(_settings_widgets(defaults)).send()
+        set_runtime_settings(
+            RuntimeSettings.from_chainlit_settings(settings or {}, solr_core=solr_core)
         )
-
-        settings = await cl.ChatSettings(_settings_widgets(runtime)).send()
-        runtime = RuntimeSettings.from_chainlit_settings(
-            settings or {},
-            solr_core=selected_solr_core,
-        )
-        set_runtime_settings(runtime)
-        session.runtime = runtime
     except Exception as exc:
         logger.exception("LakeGen failed during on_chat_start")
         await cl.Message(content=f"LakeGen startup failed: `{type(exc).__name__}: {exc}`").send()
@@ -154,30 +155,27 @@ async def on_chat_start() -> None:
 
 @cl.on_settings_update
 async def on_settings_update(settings: dict) -> None:
-    """Apply the new settings to the chat, keeping its lake, and confirm them."""
+    """Apply the new settings to the chat, keeping its lake, and confirm them in a toast.
+
+    A toast, not a message: a message would start the conversation and take
+    the starter questions off the page.
+
+    Args:
+        settings: The settings panel's values.
+    """
     try:
-        current_runtime = get_runtime_settings()
         runtime = RuntimeSettings.from_chainlit_settings(
             settings or {},
-            solr_core=current_runtime.solr_core,
+            solr_core=get_runtime_settings().solr_core,
         )
-        set_runtime_settings(runtime)
-        get_session().runtime = runtime
-        agent_mode = "Unified" if runtime.use_unified_agent else "Divided"
-        await cl.Message(
-            content=t(
-                "app.settings_updated",
-                model_name=runtime.model_name,
-                solr_core=runtime.solr_core,
-                agent_mode=agent_mode,
-            )
-        ).send()
     except Exception as exc:
         logger.exception("LakeGen failed during on_settings_update")
-        await cl.Message(
-            content=f"LakeGen settings update failed: `{type(exc).__name__}: {exc}`"
-        ).send()
-        raise
+        await cl.context.emitter.send_toast(
+            t("app.settings_failed", error=f"{type(exc).__name__}: {exc}"), "error"
+        )
+        return
+    set_runtime_settings(runtime)
+    await cl.context.emitter.send_toast(_settings_summary(runtime), "success")
 
 
 @cl.on_stop
@@ -198,18 +196,14 @@ async def on_message(message: cl.Message) -> None:
         if WORKFLOW_LOCK.locked():
             await cl.Message(content=t("workflow.locked")).send()
             return
-        old_session = get_session()
-        new_session = LakeGenSession(
-            runtime=old_session.runtime,
-            query=message.content,
-        )
-        new_session.workflow_task = asyncio.current_task()
-        cl.user_session.set("lakegen_session", new_session)
+        session = LakeGenSession(runtime=get_runtime_settings(), query=message.content)
+        session.workflow_task = asyncio.current_task()
+        cl.user_session.set("lakegen_session", session)
 
         await run_lakegen_workflow(message.content)
     except (asyncio.CancelledError, WorkflowCancelled):
+        # Chainlit itself tells the person the task was stopped.
         logger.info("Workflow cancelled by user.")
-        await cl.Message(content="⏹ Workflow stopped.").send()
     except Exception as exc:
         logger.exception("LakeGen failed during on_message")
         await cl.Message(content=f"LakeGen workflow failed: `{type(exc).__name__}: {exc}`").send()

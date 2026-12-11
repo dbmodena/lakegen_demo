@@ -15,7 +15,7 @@ from lakegen.config.recorded import load_recorded_config
 
 ROOT = Path(__file__).resolve().parents[2]
 JOBS = ROOT / "tests" / "golden" / "fixtures" / "jobs" / "sample"
-BENCH_SPEC = ROOT / "experiments" / "specs" / "bench_grid.yaml"
+BENCH_SPEC = ROOT / "tests" / "golden" / "fixtures" / "specs" / "bench_grid.yaml"
 
 
 def _bench_spec_over(job_dir: Path) -> ExperimentSpec:

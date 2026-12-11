@@ -74,13 +74,19 @@ def test_legacy_keys_are_kept_apart_and_missing_fields_are_not_filled():
     assert "discovery.max_zero_result_retries" not in recorded.not_recorded
 
 
+# Settings added after every stored job ran: no stored config records them.
+ADDED_AFTER_THE_STORED_JOBS = ("retrieval.pneuma_documents", "retrieval.pneuma_pool_multiplier")
+
+
 def test_the_stored_job_configs_load_as_recorded():
     missing_selector = 0
     for entry in STORED.values():
         recorded = load_recorded_config(entry["config"])
         assert set(recorded.unknown) <= RETIRED_KEYS, entry["jobs"]
-        if recorded.not_recorded:
-            assert recorded.not_recorded == ("discovery.selector",), entry["jobs"]
+        assert set(ADDED_AFTER_THE_STORED_JOBS) <= set(recorded.not_recorded), entry["jobs"]
+        older = tuple(k for k in recorded.not_recorded if k not in ADDED_AFTER_THE_STORED_JOBS)
+        if older:
+            assert older == ("discovery.selector",), entry["jobs"]
             missing_selector += 1
         recorded.with_todays_defaults()  # every stored config still re-runs under today's schema
     assert missing_selector == 45  # the jobs that ran before the selector setting existed

@@ -8,7 +8,7 @@ never by their window number, and the options are read twice, in two orders labe
 so that a position bias cannot pick: a table is left out only when both calls name the same drop, and any other
 answer keeps the selection. Every selected table was inspected, so there is nothing to profile.
 
-Validated in experiments/coverage_lab (runs ``decision1`` and ``decision2``, after the contrast check): 19
+Validated in legacy/experiments/coverage_lab (runs ``decision1`` and ``decision2``, after the contrast check): 19
 selections fixed and none broken over five samples of the 188 dev questions in three candidate orders (McNemar
 p 0.001 and 0.008); 2 calls and about 3.6k tokens on the questions with two or more selected tables. Swapping a
 look-alike in the same rank-free setting fixed nothing and broke twins the question cannot tell apart, so the

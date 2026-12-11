@@ -26,7 +26,6 @@ from lakegen.config.runtime import (
 # Re-exported: the UI and older importers read these from here.
 from lakegen.datastructures.errors import WorkflowCancelled, WorkflowTimedOut
 from lakegen.datastructures.types import SolrMetadata
-from lakegen.entrypoints.webapp.i18n import t
 from lakegen.pipeline.observability.tracing import HumanInterventionRecorder
 
 # The runtime options and the workflow errors are re-exported: src/lakegen/entrypoints/webapp/app.py,
@@ -131,10 +130,6 @@ class LakeGenSession:
     def run_dir(self) -> Path:
         """The run's directory under the coding directory."""
         return paths.coding_dir() / self.run_id
-
-    def text(self, key: str, **kwargs: Any) -> str:
-        """The app's message for ``key``, formatted with ``kwargs`` (``i18n.t``)."""
-        return t(key, **kwargs)
 
     @property
     def cancelled(self) -> bool:

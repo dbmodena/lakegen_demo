@@ -1,4 +1,4 @@
-"""The selector's tool calls in the webapp: each one a step under the selection step, in order with the text."""
+"""What the webapp streams into a step: tool calls and live texts as steps under it, in order with its text."""
 
 from __future__ import annotations
 
@@ -77,6 +77,52 @@ def test_a_tool_call_becomes_a_step_under_the_selection_step(monkeypatch):
             False,
         ),
         ("text", "done\n"),
+    ]
+
+
+def test_two_live_texts_stream_into_steps_of_their_own_without_interleaving(monkeypatch):
+    log = []
+
+    class Step:
+        def __init__(self, name, type, parent_id, show_input, **_kwargs):
+            self.name, self.parent_id = name, parent_id
+            self.start = self.end = None
+
+        async def send(self):
+            log.append(("open", self.name, self.parent_id))
+
+        async def stream_token(self, token, is_sequence=False):
+            log.append(("replace" if is_sequence else "add", self.name, token))
+
+        async def update(self):
+            log.append(("close", self.name, self.end is not None))
+
+    monkeypatch.setattr(streaming, "cl", SimpleNamespace(Step=Step))
+
+    async def run():
+        bridge = streaming.StepStreamBridge(_Parent(log))
+        async with bridge:
+            reasoning = streaming.LivePlaceholder(bridge.emit, "Model reasoning")
+            answer = streaming.LivePlaceholder(bridge.emit, "Keyword stream")
+            answer.markdown("")  # nothing to show yet: no step
+            reasoning.markdown("The user")
+            answer.markdown("RETRIEVAL")
+            reasoning.markdown("The user asks")
+            answer.markdown("RETRIEVAL_INTENT")
+            answer.markdown("RETRIEVAL_INTENT")  # unchanged: nothing sent
+            answer.markdown("{}")  # rewritten: replaced
+
+    asyncio.run(run())
+    assert log == [
+        ("open", "Model reasoning", "parent"),
+        ("add", "Model reasoning", "The user"),
+        ("open", "Keyword stream", "parent"),
+        ("add", "Keyword stream", "RETRIEVAL"),
+        ("add", "Model reasoning", " asks"),
+        ("add", "Keyword stream", "_INTENT"),
+        ("replace", "Keyword stream", "{}"),
+        ("close", "Model reasoning", True),
+        ("close", "Keyword stream", True),
     ]
 
 

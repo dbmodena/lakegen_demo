@@ -1,0 +1,6 @@
+# The agent writes one grep command; the lake's Parquet files are searched as
+# text (a row is a line, the column names are line 1), no index. scan_workers
+# sizes the search.
+schema_version: 2
+retrieval:
+  mode: grep

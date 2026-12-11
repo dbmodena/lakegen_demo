@@ -9,7 +9,7 @@ alternative changes; the model chooses, keeps A0 unless another alternative clea
 tables do not, and A0 stays when the call fails. The tables of the alternatives the agent never inspected are
 profiled first (no LLM).
 
-Validated in experiments/sibling_lab (arm ``contrast``): 6 questions fixed and none broken over 478, +1.6 points
+Validated in legacy/experiments/sibling_lab (arm ``contrast``): 6 questions fixed and none broken over 478, +1.6 points
 of exact selections on the 250 held-out questions, 0.9 calls per question.
 """
 

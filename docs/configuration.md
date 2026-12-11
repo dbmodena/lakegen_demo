@@ -68,6 +68,8 @@ retrieval benchmark; variables already set in the environment win over it.
 | Variable | Default | Meaning | Read |
 |---|---|---|---|
 | `LAKEGEN_SELECTION_CARDINALITY_EXPERIMENT` | `False` | Adds the experimental table-count check to the unified architect's prompt (1). | call |
+| `LAKEGEN_MAX_TABLE_LOAD_GB` | unset | A table whose whole read is estimated to take more memory than this many GB (2^30 bytes) is never read whole: the coder is told so, its code that loads the table is refused, and the coder's full-file profiles skip the table. Unset or blank: no limit; anything but a positive number raises. | every coder turn and code run |
+| `LAKEGEN_MAX_INPROCESS_LOAD_GB` | unset | The coder's full-file profiles (temporal value profile, snapshot years) read the columns they need inside the API process; for a table whose whole read is estimated above this many GB (2^30 bytes) they stream the file in chunks instead, with the same result and bounded memory. Unset or blank: whole reads, as before. | every coder turn |
 
 ## Retrieval defaults
 
@@ -96,6 +98,8 @@ retrieval benchmark; variables already set in the environment win over it.
 | `LAKEGEN_PNEUMA_COLUMN_NAME_WEIGHT` | `2.0` | Pneuma-Seeker: weight of a column-name match. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |
 | `LAKEGEN_PNEUMA_CELL_WEIGHT` | `1.0` | Pneuma-Seeker: weight of a cell match. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |
 | `LAKEGEN_PNEUMA_VALUE_SCAN_WEIGHT` | `0.0` | Plain pneuma: weight of a value scan of the returned tables; 0 scans nothing. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |
+| `LAKEGEN_PNEUMA_DOCUMENTS` | unset | Pneuma's k, the documents asked for; blank asks for top_k. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |
+| `LAKEGEN_PNEUMA_POOL_MULTIPLIER` | unset | Pneuma's n, each branch's pool as a multiple of k; blank uses candidate_multiplier. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |
 | `LAKEGEN_DUCKDB_MAX_FILES` | `250` | duckdb_agentic: files scanned. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |
 | `LAKEGEN_DUCKDB_MAX_COLUMNS_PER_FILE` | `40` | duckdb_agentic: columns scanned per file. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |
 | `LAKEGEN_DUCKDB_SAMPLE_ROWS` | `3` | duckdb_agentic: sample rows per file. | RetrievalConfig.from_env, and load_experiment_config, where a set variable overrides the static default and is recorded in the manifest's env_overrides |

@@ -212,6 +212,8 @@ def _validate_arguments(parser: argparse.ArgumentParser, args: argparse.Namespac
         parser.error("--judge-max-attempts must be at least 1")
     if args.chat_base_url and args.provider != "oci":
         parser.error("--chat-base-url needs --provider oci (embeddings stay on OCI)")
+    if args.ollama_embedding_url and args.provider != "oci":
+        parser.error("--ollama-embedding-url needs --provider oci")
 
 
 def _configure_query_processor(args: argparse.Namespace) -> None:
@@ -252,6 +254,12 @@ def _create_backend(args: argparse.Namespace) -> Pneuma:
         oci_client = client_from_arguments(args)
         if args.chat_base_url:
             logger.info("Chat (judge) on %s model %s", args.chat_base_url, args.chat_model)
+        if args.ollama_embedding_url:
+            logger.info(
+                "Query embeddings on %s model %s",
+                args.ollama_embedding_url,
+                args.ollama_embedding_model,
+            )
         backend.llm = oci_client
         backend.embed_model = oci_client
     return backend

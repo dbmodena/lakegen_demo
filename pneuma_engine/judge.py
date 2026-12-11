@@ -27,6 +27,7 @@ so the protocol is testable without either.
 from __future__ import annotations
 
 import json
+import logging
 import time
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -44,6 +45,16 @@ JUDGE_SEED = 42
 # two tokens only ever fitted a bare "Yes".
 JUDGE_MAX_TOKENS = 1024
 SCHEMA_NAME = "relevance_judgment"
+# gpt-oss on the dedicated endpoint sometimes ends after its hidden reasoning with no
+# final answer (200 OK, finish_reason "length", empty text), intermittently for the same
+# request. Greedy retries mostly repeat it, so a document whose answers are all empty gets
+# this many more tries, sampled at JUDGE_RETRY_TEMPERATURE with a new seed each, and is then
+# counted not relevant: Pneuma reads any reply that does not begin with "yes" that way.
+JUDGE_EMPTY_RETRIES = 3
+JUDGE_RETRY_TEMPERATURE = 1.0
+NO_VERDICT_REASON = "No verdict: every answer was empty; counted not relevant, as Pneuma reads it."
+
+logger = logging.getLogger(__name__)
 
 # How much of an unparsable response is quoted back in the retry message.
 _FAILED_OUTPUT_EXCERPT_CHARS = 600
@@ -95,6 +106,10 @@ class RelevanceJudgment(BaseModel):
 
 class JudgeError(RuntimeError):
     """A document-question pair produced no valid verdict."""
+
+
+class EmptyResponseError(RuntimeError):
+    """The model answered without any text; transports raise it after their own retries."""
 
 
 class ChatTransport(Protocol):
@@ -224,6 +239,10 @@ class StructuredRelevanceJudge:
     def judge(self, prompt: str) -> RelevanceJudgment:
         """Judge one document, feeding each error back until the verdict validates.
 
+        When every attempt came back empty, the document gets JUDGE_EMPTY_RETRIES sampled
+        tries and is then counted not relevant (NO_VERDICT_REASON); any other failure
+        (a request that failed, unparsable or invalid JSON) still raises.
+
         Args:
             prompt: Pneuma's relevance prompt for the document, made structured.
 
@@ -231,10 +250,11 @@ class StructuredRelevanceJudge:
             The validated verdict.
 
         Raises:
-            JudgeError: If no attempt produced a valid verdict.
+            JudgeError: If no attempt produced a valid verdict and not every answer was empty.
         """
         user_content = prompt
         last_error: Exception | None = None
+        only_empty = True
         for attempt in range(1, self.max_attempts + 1):
             try:
                 # Rebuilt on every attempt: the static system message plus the
@@ -251,7 +271,7 @@ class StructuredRelevanceJudge:
                 last_error = error
             else:
                 if not content or not content.strip():
-                    last_error = ValueError("the judge returned empty content")
+                    last_error = EmptyResponseError("the judge returned empty content")
                 else:
                     try:
                         return RelevanceJudgment.model_validate(json.loads(_json_object(content)))
@@ -261,9 +281,49 @@ class StructuredRelevanceJudge:
                     except ValidationError as error:
                         last_error = error
                         user_content = f"{prompt}\n\n{_validation_error_feedback(error)}"
+            only_empty = only_empty and isinstance(last_error, EmptyResponseError)
             if attempt < self.max_attempts:
                 time.sleep(self.retry_delay)
-        raise JudgeError(f"no valid verdict after {self.max_attempts} attempt(s): {last_error}")
+        if not only_empty:
+            raise JudgeError(f"no valid verdict after {self.max_attempts} attempt(s): {last_error}")
+        return self._judge_sampled(prompt)
+
+    def _judge_sampled(self, prompt: str) -> RelevanceJudgment:
+        """Ask again, sampled with a new seed each time, for a document whose answers were all empty.
+
+        Args:
+            prompt: The document's structured relevance prompt.
+
+        Returns:
+            The first valid verdict, else a not-relevant one with NO_VERDICT_REASON.
+
+        Raises:
+            JudgeError: If a request fails for another reason than an empty answer.
+        """
+        for retry in range(1, JUDGE_EMPTY_RETRIES + 1):
+            try:
+                content = self.transport(
+                    [_SYSTEM_MESSAGE, {"role": "user", "content": prompt}],
+                    schema_name=SCHEMA_NAME,
+                    schema=_SCHEMA,
+                    temperature=JUDGE_RETRY_TEMPERATURE,
+                    seed=JUDGE_SEED + retry,
+                    max_tokens=JUDGE_MAX_TOKENS,
+                )
+            except EmptyResponseError:
+                continue
+            except Exception as error:  # an outage, not an empty answer: the query fails visibly
+                raise JudgeError(f"sampled retry {retry} failed: {error}") from error
+            if not content or not content.strip():
+                continue
+            try:
+                return RelevanceJudgment.model_validate(json.loads(_json_object(content)))
+            except (json.JSONDecodeError, ValidationError):
+                continue
+        logger.warning(
+            "[judge] no verdict after %d sampled retries: counted not relevant", JUDGE_EMPTY_RETRIES
+        )
+        return RelevanceJudgment(relevant=False, reason=NO_VERDICT_REASON)
 
     def judge_all(self, prompts: Sequence[str]) -> list[RelevanceJudgment]:
         """Judge every document concurrently, keeping their order.

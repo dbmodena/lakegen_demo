@@ -187,6 +187,7 @@ class Pipeline:
             reference_result=benchmark.reference_result,
             expected_description=benchmark.expected_description,
             evaluation_contract=dict(benchmark.evaluation_contract),
+            reference_alternatives=tuple(benchmark.reference_alternatives),
         )
         result.code_evaluation = attempt_evaluator.initial_evaluation()
         experiment = ctx.experiment

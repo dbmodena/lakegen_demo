@@ -1,6 +1,11 @@
-"""Readers of the lake's table files, CSV and Parquet: whole, sampled, in chunks, or just the footer."""
+"""Readers of the lake's table files, CSV and Parquet: whole, sampled, in chunks, or just the footer.
+
+Also what reading one whole would cost in memory (``estimate_load_bytes``), and the rule that
+refuses a table over a limit (``too_large``) before anything reads it whole.
+"""
 
 import logging
+import threading
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -12,6 +17,17 @@ logger = logging.getLogger(__name__)
 
 SUPPORTED_TABLE_SUFFIXES = {".csv", ".parquet", ".pq"}
 PARQUET_SUFFIXES = {".parquet", ".pq"}
+
+GB = 1024**3
+# The load-size estimate is OrQA's (orqa.utils.memory_guard.estimate_load_bytes), calibrated on
+# the NYC lake. The peak of a whole read over the frame it yields: Arrow's buffers and the pandas
+# frame coexist during the conversion (measured 1.54 and 1.47 on two NYC tables).
+LOAD_PEAK_FACTOR = 1.6
+# Rows decoded to measure a parquet table's memory per row. The footer cannot say:
+# dictionary-encoded text is several times smaller in the file than decoded.
+SAMPLE_ROWS = 20_000
+# A CSV's frame per byte of file (text and numbers parsed from text).
+CSV_FRAME_PER_FILE_BYTE = 2.0
 
 
 def is_supported_table(path: str | Path) -> bool:
@@ -273,6 +289,128 @@ def table_load_command(path: str | Path) -> str:
         separator = detect_csv_separator(table_path)
         return f"pd.read_csv({quoted_path}, sep={separator!r})"
     raise ValueError(f"Unsupported table format: {table_path.suffix or '<none>'}")
+
+
+# (resolved path, size, modification time in ns) -> estimate: a changed file is estimated again.
+_LOAD_ESTIMATES: dict[tuple[str, int, int], int | None] = {}
+_LOAD_ESTIMATES_LOCK = threading.Lock()
+
+
+def estimate_load_bytes(path: str | Path) -> int | None:
+    """The peak memory of reading the table whole, in bytes, estimated without reading it whole.
+
+    A parquet table's first ``SAMPLE_ROWS`` rows are decoded and their deep memory per row is
+    scaled to the footer's row count; a CSV's frame is its file size times
+    ``CSV_FRAME_PER_FILE_BYTE``; both are multiplied by ``LOAD_PEAK_FACTOR``. The estimate is kept
+    for the process, per version of the file (resolved path, size, modification time).
+
+    Args:
+        path: The table file.
+
+    Returns:
+        The estimate; 0 for a parquet table without rows; None when the file cannot be read or
+        is neither CSV nor Parquet.
+    """
+    table_path = Path(path)
+    try:
+        stat = table_path.stat()
+        key = (str(table_path.resolve()), stat.st_size, stat.st_mtime_ns)
+    except OSError:
+        return None
+    with _LOAD_ESTIMATES_LOCK:
+        if key in _LOAD_ESTIMATES:
+            return _LOAD_ESTIMATES[key]
+    estimate = _estimate_load_bytes(table_path, stat.st_size)
+    with _LOAD_ESTIMATES_LOCK:
+        _LOAD_ESTIMATES[key] = estimate
+    return estimate
+
+
+def _estimate_load_bytes(path: Path, file_size: int) -> int | None:
+    """``estimate_load_bytes`` without the cache; ``file_size`` is the file's size in bytes."""
+    suffix = path.suffix.casefold()
+    try:
+        if suffix in PARQUET_SUFFIXES:
+            with pq.ParquetFile(path) as parquet_file:
+                rows = parquet_file.metadata.num_rows
+                if rows == 0:
+                    return 0
+                batch = next(parquet_file.iter_batches(batch_size=SAMPLE_ROWS), None)
+            if batch is None or batch.num_rows == 0:
+                return None
+            frame = batch.to_pandas()
+            per_row = frame.memory_usage(deep=True).sum() / len(frame)
+            return int(per_row * rows * LOAD_PEAK_FACTOR)
+        if suffix == ".csv":
+            return int(file_size * CSV_FRAME_PER_FILE_BYTE * LOAD_PEAK_FACTOR)
+    except Exception:  # noqa: BLE001 - an unreadable file refuses nothing; its reader reports it
+        logger.debug("no load estimate for %s", path, exc_info=True)
+    return None
+
+
+@dataclass(frozen=True)
+class TooLarge:
+    """A table that is not read whole: reading it whole is estimated to take more than the limit.
+
+    Attributes:
+        name: The table as the message names it.
+        estimate_bytes: The file's ``estimate_load_bytes``.
+        limit_bytes: The limit it is over.
+    """
+
+    name: str
+    estimate_bytes: int
+    limit_bytes: int
+
+    @property
+    def message(self) -> str:
+        """What the coder is told: the table, its estimate and the limit, and what to do instead."""
+        return (
+            f"Table {self.name} is too large to load in this environment "
+            f"(~{self.estimate_bytes / GB:.1f} GB estimated, limit {self.limit_bytes / GB:g} GB); "
+            "answer from the other selected tables or report that the question cannot be "
+            "answered from them."
+        )
+
+
+def too_large(
+    path: str | Path, limit_gb: float | None, *, name: str | None = None
+) -> TooLarge | None:
+    """Whether a table must not be read whole: its estimated load is over ``limit_gb``.
+
+    Without a limit nothing is estimated; a table whose load cannot be estimated is not refused.
+
+    Args:
+        path: The table file.
+        limit_gb: The limit in GB of 2**30 bytes; None for no limit.
+        name: How the refusal names the table; the file name when None.
+
+    Returns:
+        The refusal, or None when the table may be read whole.
+    """
+    if limit_gb is None:
+        return None
+    estimate = estimate_load_bytes(path)
+    limit_bytes = int(limit_gb * GB)
+    if estimate is None or estimate <= limit_bytes:
+        return None
+    return TooLarge(name or Path(path).name, estimate, limit_bytes)
+
+
+def stream_in_process(path: str | Path, limit_gb: float | None) -> bool:
+    """Whether an in-process full-file profile must stream the table in chunks.
+
+    It must when the table's estimated whole read is over the limit, which
+    callers take from ``LAKEGEN_MAX_INPROCESS_LOAD_GB``.
+
+    Args:
+        path: The table file.
+        limit_gb: The in-process read limit in GB; None for no limit.
+
+    Returns:
+        True when the table must be read in chunks.
+    """
+    return too_large(path, limit_gb) is not None
 
 
 # The name the pipeline and its tests know ``list_table_files`` by.

@@ -167,8 +167,9 @@ _TOOL_PATTERNS = (
     re.compile(r"tool_name=['\"]([\w.-]+)['\"]"),
 )
 
+# "**Tool #1: ...**"; traces written before 2026-11-24 say "**Phase 2 tool #1: ...**".
 _FORMATTED_TOOL_CALL_PATTERN = re.compile(
-    r"\*\*Phase 2 tool #\d+:.*?\*\*\s*\n- Tool:\s*`([^`]+)`",
+    r"\*\*(?:Phase 2 tool|Tool) #\d+:.*?\*\*\s*\n- Tool:\s*`([^`]+)`",
     re.MULTILINE,
 )
 
@@ -176,7 +177,7 @@ _FORMATTED_TOOL_CALL_PATTERN = re.compile(
 def summarize_tool_calls(trace: str) -> list[dict[str, object]]:
     """Count the discovery tool calls a trace mentions, by tool name.
 
-    The formatted Phase 2 tool headers are counted when the trace has them;
+    The formatted tool-call headers are counted when the trace has them;
     otherwise every ``Tool:``, ``ToolCall:`` and ``tool_name=`` mention is.
 
     Args:

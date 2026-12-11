@@ -61,6 +61,17 @@ models:
     context_window: 128000
     max_output_tokens: 16000
     timeout_seconds: 300
+  local.gpt-oss-20b:
+    title: gpt-oss-20b (local Ollama on the RTX 4090, through the dedicated-endpoint client)
+    # The same weights as dedicated.gpt-oss-20b on a local Ollama (127.0.0.1:11436, 3 slots of 128k), reached by the
+    # dedicated-endpoint client (TogetherLLM) so that only the server differs: its API process points
+    # DEDICATE_OCI_BASE_URL at the local /v1 and sets LAKEGEN_LOCAL_GPT_OSS_MODEL=gpt-oss:20b (OrQA
+    # metadata_columns/PLAN.md, 2026-12-03, while the OCI gpt-oss endpoints are gone).
+    provider: oci_dedicated
+    model_env: LAKEGEN_LOCAL_GPT_OSS_MODEL
+    context_window: 128000
+    max_output_tokens: 16000
+    timeout_seconds: 600              # requests queue for one of 3 local slots; the endpoints' 300 s is their route cut
   dedicated.qwen3.8-27b:
     title: Qwen3.8 27B (OCI dedicated endpoint 3)
     provider: oci_dedicated

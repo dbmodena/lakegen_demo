@@ -27,15 +27,17 @@ pneuma:
     --out-path {index_path} --provider oci --oci-llm-model openai.gpt-oss-20b
     --oci-embedding-model cohere.embed-v4.0 --oci-embedding-dimensions 1024 --judge-workers 8
   health: http://127.0.0.1:{port}/health
+  # The Cohere indexes of this template's embedding model, on the corrected metadata
+  # (LAKEGEN_PNEUMA_INDEX_DIR=/data/pneuma; the bge-m3 twins are /data/pneuma/<lake>).
   index_paths:
-    nyc: nyc
-    valencia: valencia
-    paris: paris
-    bologna: bologna
-    uk: uk_copy
-    kramabench: kramabench
-    target_bird: target_bird
-    chicago: chicago
+    nyc: nyc_cohere
+    valencia: valencia_cohere
+    paris: paris_cohere
+    bologna: bologna_cohere
+    uk: uk_cohere
+    kramabench: kramabench_cohere
+    target_bird: target_bird_cohere
+    chicago: chicago_cohere
 
 services:
   ollama:

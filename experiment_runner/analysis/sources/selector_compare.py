@@ -1,4 +1,4 @@
-"""The same-context selector comparison (experiments/selector_compare), as stored.
+"""The same-context selector comparison (legacy/experiments/selector_compare), as stored.
 
 Its results directory holds three files the analyses read:
 
@@ -23,10 +23,10 @@ from typing import Any
 
 from lakegen.config.paths import BASE_DIR
 
-RESULTS_DIR = BASE_DIR / "experiments" / "selector_compare" / "results"
+RESULTS_DIR = BASE_DIR / "legacy" / "experiments" / "selector_compare" / "results"
 
 # Signs, in a coding record's errors, that the provider failed rather than the
-# pipeline (the list of experiments/selector_compare/llm_coding_report.py).
+# pipeline (the list of legacy/experiments/selector_compare/llm_coding_report.py).
 PROVIDER_FAILURES = (
     "RateLimitError",
     "APIConnectionError",

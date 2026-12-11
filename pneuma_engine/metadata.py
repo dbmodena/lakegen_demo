@@ -1,8 +1,10 @@
 """The catalogue text Pneuma indexes as each table's context.
 
-Two metadata layouts are read: the flat one of the Socrata portals (one entry
-per resource) and the nested data.gov.uk one (datasets holding resources, each
-resource's file named ``<dataset_id>___<resource_id>``).
+Three metadata layouts are read: OrQA's normalized metadata (one flat record per
+table, its ``columns`` the table's own header; the same text for every portal),
+the flat one of the Socrata portals (one entry per resource) and the nested
+data.gov.uk one (datasets holding resources, each resource's file named
+``<dataset_id>___<resource_id>``).
 """
 
 from __future__ import annotations
@@ -66,6 +68,42 @@ def uk_metadata_text(dataset: dict[str, Any], resource: dict[str, Any]) -> str:
     )
 
 
+def orqa_metadata_text(record: dict[str, Any]) -> str:
+    """Build a table's context text from one record of OrQA's normalized metadata.
+
+    The fields of both raw layouts, one per line, empty ones left out: dataset title
+    and description, the file's own name and description, publisher, tags, and the
+    table's column names.
+
+    Args:
+        record: One normalized record (``title``, ``description``, ``resource_name``,
+            ``resource_description``, ``publisher``, ``tags``, ``columns``).
+
+    Returns:
+        The context text.
+    """
+    columns = [
+        str(column.get("name") or "").strip()
+        for column in record.get("columns") or []
+        if isinstance(column, dict)
+    ]
+    tags = [str(tag).strip() for tag in record.get("tags") or []]
+    parts = [
+        str(record.get("title") or "").strip(),
+        str(record.get("description") or "").strip(),
+        "Resource: " + str(record.get("resource_name") or "").strip(),
+        str(record.get("resource_description") or "").strip(),
+        "Publisher: " + str(record.get("publisher") or "").strip(),
+        "Tags: " + ", ".join(tag for tag in tags if tag),
+        "Columns: " + ", ".join(name for name in columns if name),
+    ]
+    return "\n".join(
+        part
+        for part in parts
+        if part and part not in {"Resource: ", "Publisher: ", "Tags: ", "Columns: "}
+    )
+
+
 def metadata_entries(items: list[Any], paths_by_stem: dict[str, Path]) -> list[tuple[Path, str]]:
     """Resolve flat or nested metadata entries to the registered table files.
 
@@ -82,7 +120,13 @@ def metadata_entries(items: list[Any], paths_by_stem: dict[str, Path]) -> list[t
         if not isinstance(item, dict):
             continue
         resource = item.get("resource")
-        if isinstance(resource, dict):
+        if "resource_id" in item and "columns" in item:
+            # OrQA's record: the file is <resource_id> (ODS, Socrata) or
+            # <dataset_id>___<resource_id> (CKAN).
+            text = orqa_metadata_text(item)
+            resource_id = str(item.get("resource_id") or "")
+            candidates = [(resource_id, text), (f"{item.get('dataset_id')}___{resource_id}", text)]
+        elif isinstance(resource, dict):
             candidates = [(str(resource.get("id")), metadata_text(item))]
         else:
             candidates = _nested_candidates(item)

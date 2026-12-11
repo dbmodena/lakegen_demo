@@ -214,6 +214,24 @@ def test_tool_telemetry_counts_calls_without_counting_results_twice():
     ]
 
 
+def test_tool_telemetry_counts_the_current_headers_beside_the_old_ones():
+    trace = """
+**Tool #1: Inspect data**
+- Tool: `inspect_data`
+**Tool #1 result**
+- Tool: `inspect_data`
+**Phase 2 tool #2: Run tool**
+- Tool: `search_tables`
+**Phase 2 tool #2 result**
+- Tool: `search_tables`
+"""
+
+    assert summarize_tool_calls(trace) == [
+        {"phase": "discovery", "type": "inspect_data", "count": 1},
+        {"phase": "discovery", "type": "search_tables", "count": 1},
+    ]
+
+
 @pytest.mark.parametrize("failure_point", ["discovery", "before_prompt"])
 def test_seed_instruction_is_not_reported_when_prompt_was_not_built(
     failure_point, monkeypatch, tmp_path

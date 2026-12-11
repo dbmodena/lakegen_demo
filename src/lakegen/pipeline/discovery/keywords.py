@@ -9,6 +9,7 @@ import logging
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 from llama_index.core import Settings
@@ -23,7 +24,10 @@ from lakegen.llm.token_usage import (
 )
 from lakegen.pipeline.discovery.terms import banned_subset, keyword_terms, shrink_and_ban
 from lakegen.retrieval import RetrievalConfig, RetrievalMode
+from lakegen.retrieval.grep import GrepUsageError, parse_command
+from lakegen.retrieval.grep.catalogue import load_catalogue
 from lakegen.retrieval.intent import parse_retrieval_intent
+from lakegen.retrieval.modes.grep import GrepCount, grep_counter
 from lakegen.retrieval.modes.keyword import KeywordRetriever
 from lakegen.retrieval.solr.client import SolrClient
 
@@ -197,6 +201,91 @@ def _intent_terms(raw_content: str, value_search: bool) -> list[str]:
     return intent.search_terms(value_search) if intent.status == "resolved" else []
 
 
+GREP_COMMAND_MARKER = "GREP_COMMAND:"
+
+
+def _grep_command(raw_content: str) -> list[str]:
+    """The grep command of the writer's answer, as the round's one search term.
+
+    The command is the text after ``GREP_COMMAND:``; an answer without the
+    marker gives its first line that starts with ``grep``. Code fences, a
+    shell prompt and backticks around it are dropped.
+
+    Args:
+        raw_content: The writer's answer.
+
+    Returns:
+        The command alone in a list, or an empty list when the answer has none.
+    """
+    lines = [line.strip().strip("`").strip() for line in raw_content.splitlines()]
+    for position, line in enumerate(lines):
+        if GREP_COMMAND_MARKER in line:
+            marked = line.split(GREP_COMMAND_MARKER, 1)[1].strip().strip("`").strip()
+            # The command may sit on the line after the marker, inside a fence.
+            lines = [marked, *lines[position + 1 :]]
+            break
+    for line in lines:
+        command = line.removeprefix("$").strip()
+        if command.split(" ", 1)[0] in ("grep", "egrep", "fgrep", "rg"):
+            return [command]
+    return []
+
+
+CATALOGUE_GREP_MARKER = "CATALOGUE_GREP:"
+TABLES_GREP_MARKER = "TABLES_GREP:"
+GREP_PROMPTS = {
+    "tables": "grep_command",
+    "catalogue": "grep_catalogue",
+    "combined": "grep_combined",
+    "two_step": "grep_two_step",
+}
+
+
+def _grep_two_commands(raw_content: str) -> list[str]:
+    """The two commands of a ``grep_two_step`` answer: the catalogue's, then the tables'.
+
+    Each is read after its marker as ``_grep_command`` reads one; the answer
+    must hold both.
+
+    Args:
+        raw_content: The writer's answer.
+
+    Returns:
+        ``[catalogue command, tables command]``, or an empty list when either is missing.
+    """
+    found = []
+    for marker in (CATALOGUE_GREP_MARKER, TABLES_GREP_MARKER):
+        position = raw_content.find(marker)
+        if position < 0:
+            return []
+        rest = raw_content[position + len(marker) :]
+        following = [m for m in (CATALOGUE_GREP_MARKER, TABLES_GREP_MARKER) if m in rest]
+        cut = min((rest.find(m) for m in following), default=len(rest))
+        command = _grep_command(GREP_COMMAND_MARKER + rest[:cut])
+        if not command:
+            return []
+        found.append(command[0])
+    return found
+
+
+def tried_terms(tried: Sequence[str], *, grep_command: bool = False) -> str:
+    """The searches already tried, as the writer's prompt lists them.
+
+    Keywords are joined with commas; a grep command holds commas and ``|``
+    itself, so each command goes on its own line.
+
+    Args:
+        tried: The keywords, or the grep commands, already tried.
+        grep_command: Whether they are grep commands.
+
+    Returns:
+        The list for the prompt; empty when nothing was tried.
+    """
+    if grep_command:
+        return "\n".join(f"- {command}" for command in tried)
+    return ", ".join(tried)
+
+
 def write_keywords(
     query: str,
     llm: LLM,
@@ -212,6 +301,8 @@ def write_keywords(
     verbatim_entities: bool = False,
     zero_result_sets: Sequence[Sequence[str]] = (),
     follow_ups: Sequence[tuple[str, str]] = (),
+    grep_command: bool = False,
+    grep_source: str = "tables",
 ) -> tuple[list[str], str, int, str]:
     """The keyword writer's turn: its search terms, its raw intent, its tokens and its reasoning.
 
@@ -234,13 +325,19 @@ def write_keywords(
         verbatim_entities: Whether entities must be named as written.
         zero_result_sets: Word sets earlier rounds proved to match no table.
         follow_ups: Earlier answers of the writer, each with the search's feedback.
+        grep_command: Whether the writer writes one grep command over the lake's
+            files (the ``grep`` retrieval modes) instead of an intent.
+        grep_source: What the grep mode searches (``RetrievalMode.grep_source``):
+            it picks the prompt, and ``two_step`` reads two commands.
 
     Returns:
         The search terms (empty for an unresolved or unparsable intent), the
-        raw intent, the tokens used and the reasoning.
+        raw intent, the tokens used and the reasoning. For a grep command the
+        terms are the command alone (``two_step``: its two commands).
     """
+    prompt_group = GREP_PROMPTS[grep_source] if grep_command else "retrieval_intent"
     system_prompt = pm.render(
-        "retrieval_intent",
+        prompt_group,
         "system_prompt",
         # Cell-value retrieval needs terms the rows store, not dataset topics.
         value_search=value_search,
@@ -248,12 +345,12 @@ def write_keywords(
         verbatim_entities=verbatim_entities,
     )
     user_prompt = pm.render(
-        "retrieval_intent",
+        prompt_group,
         "user_prompt",
         question=query,
         catalog=portal_name,
         schema="not supplied",
-        avoid_keywords_str=", ".join(avoid_keywords) if avoid_keywords else "",
+        avoid_keywords_str=tried_terms(avoid_keywords or [], grep_command=grep_command),
         hint=hint,
         zero_result_sets_str="; ".join(_word_set(words) for words in zero_result_sets),
     )
@@ -278,7 +375,12 @@ def write_keywords(
     tokens = _token_count(stream, token_counter, llm, system_prompt, user_prompt)
     reasoning = stream.reasoning()
     raw_content = stream.visible()
-    extracted = _intent_terms(raw_content, value_search)
+    if not grep_command:
+        extracted = _intent_terms(raw_content, value_search)
+    elif grep_source == "two_step":
+        extracted = _grep_two_commands(raw_content)
+    else:
+        extracted = _grep_command(raw_content)
     if stream.loop_detected:
         reasoning += LOOP_WARNING
     return extracted, raw_content, tokens, reasoning
@@ -301,6 +403,140 @@ REFUSED_FEEDBACK = (
     "Refused before searching: {words} contains {blocked}, a word set no table matches. "
     "Write a new RETRIEVAL_INTENT whose concepts leave out that combination."
 )
+
+
+GREP_USAGE_FEEDBACK = (
+    "The command was not run: {error}. Write one grep command over the files of the "
+    "current directory, after `GREP_COMMAND: `, using only the supported options. Tries left: {left}."
+)
+GREP_EMPTY_FEEDBACK = {
+    "tables": (
+        "Your command found no table: none of its alternatives appears in any cell or column "
+        "name of the {searched} tables of the catalog. A pattern matches inside one cell, so a "
+        "phrase must be written exactly as one cell stores it. Write a new grep command whose "
+        "alternatives are shorter, or other values the rows would store (another spelling, a "
+        "code, the catalog's own language), or words of the column names. Tries left: {left}."
+    ),
+    "catalogue": (
+        "Your command found no table: none of its alternatives appears in any of the {searched} "
+        "catalogue entries. Write a new grep command whose alternatives are shorter, or other "
+        "words a title or description would use (another spelling, the catalog's own "
+        "language). Tries left: {left}."
+    ),
+    "combined": (
+        "Your command found no table: none of its alternatives appears in the catalogue entry, "
+        "a cell or a column name of any of the {searched} tables. Write a new grep command "
+        "whose alternatives are shorter, or other words a title would use or values the rows "
+        "would store (another spelling, a code, the catalog's own language). Tries left: {left}."
+    ),
+    "two_step": (
+        "Your CATALOGUE_GREP command found no table: none of its alternatives appears in any of "
+        "the {searched} catalogue entries. Write both commands again, the CATALOGUE_GREP one "
+        "with shorter alternatives or other words a title or description would use (another "
+        "spelling, the catalog's own language). Tries left: {left}."
+    ),
+}
+GREP_USAGE_FEEDBACK_TWO_STEP = (
+    "The commands were not run: {error}. Write `CATALOGUE_GREP: ` followed by one grep command "
+    "over the catalogue, then `TABLES_GREP: ` followed by one grep command over the tables' "
+    "files, using only the supported options. Tries left: {left}."
+)
+
+
+@dataclass
+class GrepCommandCheck:
+    """The grep commands of one round, each read and counted before it may reach retrieval.
+
+    Commands the engine cannot run (none at all, a pipe, an option or a regex
+    it does not have, ``two_step`` without both commands) go back to the
+    writer with the reason. Ones that run are counted over what the mode
+    searches first (``grep_counter``: the files, the catalogue, both, or the
+    catalogue command's entries); when no table holds any of the
+    alternatives they go back to the writer too, as an empty keyword search
+    does. ``tries`` proposals may be made; past that the round goes on with
+    the last one (``exhausted``) and retrieval finds no table. A count that
+    fails for another reason lets the commands through unchecked.
+
+    Attributes:
+        tries: How many proposals may be made.
+        count: Counts what the round's commands find (``grep_counter``); None
+            checks their syntax only.
+        source: What the mode searches (``RetrievalMode.grep_source``).
+        log: One entry per proposal: the commands and whether they matched
+            (with the tables and each term's count), were empty, were
+            refused or could not be counted.
+        exhausted: Whether the round goes on with commands that cannot run
+            or find nothing.
+    """
+
+    tries: int
+    count: Callable[[Sequence[str]], GrepCount] | None = None
+    source: str = "tables"
+    log: list[dict[str, Any]] = field(default_factory=list)
+    exhausted: bool = False
+
+    def _syntax(self, keywords: Sequence[str]) -> None:
+        """Raise ``GrepUsageError`` unless the round holds the commands the mode needs, each parsed."""
+        needed = 2 if self.source == "two_step" else 1
+        if len(keywords) < needed:
+            raise GrepUsageError(
+                "the answer must hold both a CATALOGUE_GREP and a TABLES_GREP command"
+                if needed == 2
+                else "the answer holds no grep command"
+            )
+        for command in keywords[:needed]:
+            parse_command(command)
+
+    def review(self, keywords: Sequence[str]) -> str | None:
+        """What the writer is told before its commands may reach retrieval; None when they may.
+
+        Args:
+            keywords: The round's search terms: the command (``two_step``: both),
+                or nothing when the answer held none.
+
+        Returns:
+            The feedback for the writer, or None when the commands may run.
+        """
+        counted: GrepCount | None = None
+        error = ""
+        try:
+            self._syntax(keywords)
+            if self.count is None:
+                self.log.append({"keywords": list(keywords), "outcome": "matched"})
+                return None
+            counted = self.count(keywords)
+        except GrepUsageError as refused:
+            error = str(refused)
+        except Exception as exc:
+            logger.warning(
+                "[phase1] grep count failed, searching as written: %s: %s",
+                type(exc).__name__,
+                exc,
+            )
+            self.log.append({"keywords": list(keywords), "outcome": "unchecked"})
+            return None
+        if counted is not None:
+            entry = {
+                "keywords": list(keywords),
+                "tables": counted.tables,
+                "searched": counted.searched,
+                "terms": [list(term) for term in counted.terms],
+            }
+            if counted.tables:
+                self.log.append({**entry, "outcome": "matched"})
+                return None
+            self.log.append({**entry, "outcome": "empty"})
+        else:
+            self.log.append({"keywords": list(keywords), "outcome": "refused", "error": error})
+        left = self.tries - len(self.log)
+        if left <= 0:
+            self.exhausted = True
+            return None
+        if counted is not None:
+            return GREP_EMPTY_FEEDBACK[self.source].format(searched=counted.searched, left=left)
+        if self.source == "two_step":
+            return GREP_USAGE_FEEDBACK_TWO_STEP.format(error=error, left=left)
+        return GREP_USAGE_FEEDBACK.format(error=error, left=left)
 
 
 def _word_set(words) -> str:
@@ -336,6 +572,30 @@ def strict_and_count(
     ):
         return None
     return KeywordRetriever(solr, query_fields=config.lexical_query_fields).count
+
+
+def grep_command_count(
+    config: RetrievalConfig, table_dir: str | Path | None, solr: SolrClient | None = None
+) -> Callable[[Sequence[str]], GrepCount] | None:
+    """How a round's grep commands are counted for ``GrepCommandCheck``; None when they cannot be.
+
+    Args:
+        config: Retrieval settings of the run.
+        table_dir: The lake's directory of Parquet files.
+        solr: The lake's Solr client, for the modes that read the catalogue.
+
+    Returns:
+        The counting function, or None (not a grep mode, no table directory,
+        or no Solr client for a catalogue mode).
+    """
+    source = config.mode.grep_source
+    if source is None or not table_dir:
+        return None
+    if source == "tables":
+        return grep_counter(config, table_dir)
+    if solr is None:
+        return None
+    return grep_counter(config, table_dir, load_catalogue(solr, table_dir))
 
 
 @dataclass

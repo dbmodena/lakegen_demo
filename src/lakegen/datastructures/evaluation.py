@@ -25,6 +25,8 @@ class EvaluationContext:
         expected_result_type: ``SOURCE_EXPECTED_RESULT_TYPE`` as text; empty when absent.
         expected_description: ``SOURCE_EXPECTED_RESULT_DESCRIPTION``; empty when absent.
         reference_result: The benchmark's reference result (``SOURCE_REFERENCE_RESULT``).
+        reference_alternatives: The other answers the benchmark accepts when the
+            reference has tied rows (``SOURCE_REFERENCE_ALTERNATIVES``); empty when none.
         evaluation_contract: ``SOURCE_EVALUATION_CONTRACT``; empty unless it is a mapping.
         relevant_tables: The gold table ids; empty when the question has none (then no
             ranking metrics).
@@ -35,6 +37,7 @@ class EvaluationContext:
     expected_result_type: str = ""
     expected_description: str = ""
     reference_result: Any = None
+    reference_alternatives: list[Any] = field(default_factory=list)
     evaluation_contract: dict[str, Any] = field(default_factory=dict)
     relevant_tables: list[str] = field(default_factory=list)
 
@@ -51,6 +54,7 @@ class EvaluationContext:
         fields = dict(log_context or {})
         contract = fields.get("SOURCE_EVALUATION_CONTRACT", {})
         gold = fields.get("SOURCE_RELEVANT_TABLE_IDS")
+        alternatives = fields.get("SOURCE_REFERENCE_ALTERNATIVES")
         return cls(
             fields=fields,
             source_id=fields.get("SOURCE_ID"),
@@ -61,6 +65,7 @@ class EvaluationContext:
             ),
             expected_description=str(fields.get("SOURCE_EXPECTED_RESULT_DESCRIPTION") or ""),
             reference_result=fields.get("SOURCE_REFERENCE_RESULT"),
+            reference_alternatives=list(alternatives) if isinstance(alternatives, list) else [],
             evaluation_contract=dict(contract) if isinstance(contract, Mapping) else {},
             relevant_tables=list(gold) if isinstance(gold, list) else [],
         )

@@ -309,6 +309,10 @@ def _validate_arguments(parser: argparse.ArgumentParser, args: argparse.Namespac
         parser.error("--row-sample-value-limit must not be negative")
     if args.chat_base_url and args.provider != "oci":
         parser.error("--chat-base-url needs --provider oci (embeddings stay on OCI)")
+    if args.ollama_embedding_url and args.provider != "oci":
+        parser.error("--ollama-embedding-url needs --provider oci")
+    if args.ollama_embedding_url and args.oci_embedding_dimensions:
+        parser.error("--oci-embedding-dimensions does not apply to --ollama-embedding-url")
 
 
 def _lake_paths(args: argparse.Namespace) -> tuple[Path, Path, Path]:
@@ -369,7 +373,12 @@ def _connect_pneuma(args: argparse.Namespace, out_path: Path) -> Pneuma:
             "external_view_column_limit": args.external_view_column_limit,
             "row_sample_value_limit": args.row_sample_value_limit,
             "narration_workers": args.narration_workers,
-            "embedding_model": args.oci_embedding_model,
+            "embedding_model": (
+                args.ollama_embedding_model
+                if args.ollama_embedding_url
+                else args.oci_embedding_model
+            ),
+            "embedding_base_url": args.ollama_embedding_url,
             "embedding_dimensions": args.oci_embedding_dimensions,
         }
     else:

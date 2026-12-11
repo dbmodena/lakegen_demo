@@ -16,6 +16,7 @@ import pyarrow.parquet as pq
 
 from lakegen.config.retrieval import RetrievalConfig
 from lakegen.datastructures.retrieval import RetrievalHit
+from lakegen.utils.naming import search_title
 
 _WORD = re.compile(r"[^\W_]{2,}", re.UNICODE)
 _STOPWORDS = {
@@ -214,6 +215,144 @@ def _named_values(values: Any) -> tuple[str, ...]:
     return tuple(result)
 
 
+def _orqa_entry(record: dict[str, Any]) -> dict[str, Any]:
+    """A catalogue entry from one record of OrQA's normalized metadata.
+
+    The entry has the fields the raw CKAN entries carry. The title is the one
+    OrQA's Solr cores index (:func:`search_title`): the dataset's title, then
+    the file's own name when it adds something.
+
+    Args:
+        record: One record of OrQA's normalized metadata.
+
+    Returns:
+        The catalogue entry: titles, publisher, description, tags, column names
+        and the column descriptions there are.
+    """
+    columns = [column for column in record.get("columns") or [] if isinstance(column, dict)]
+    title = str(record.get("title") or "").strip()
+    resource_name = str(record.get("resource_name") or "").strip()
+    return {
+        "title": search_title(title, resource_name),
+        "resource_name": resource_name,
+        "publisher": str(record.get("publisher") or "").strip(),
+        "description": " ".join(
+            part
+            for part in (
+                str(record.get("description") or "").strip(),
+                str(record.get("resource_description") or "").strip(),
+            )
+            if part
+        ),
+        "tags": tuple(str(tag).strip() for tag in record.get("tags") or () if str(tag).strip()),
+        "columns": tuple(
+            str(column.get("name")) for column in columns if str(column.get("name") or "").strip()
+        ),
+        "column_descriptions": tuple(
+            str(column.get("description")).strip()
+            for column in columns
+            if str(column.get("description") or "").strip()
+        ),
+    }
+
+
+def _add_orqa_record(catalog: dict[str, dict[str, Any]], item: dict[str, Any]) -> None:
+    """Add one record of OrQA's normalized metadata to the catalogue.
+
+    The record is flat, one per table, with the table's own column header
+    (resource_id, dataset_id, title, resource_name, columns, ...). An entry
+    already in the catalogue under the same key is kept.
+
+    Args:
+        catalog: The catalogue being built, by casefolded file stem.
+        item: The record.
+    """
+    entry = _orqa_entry(item)
+    resource_id = str(item.get("resource_id") or "").strip()
+    dataset_id = str(item.get("dataset_id") or "").strip()
+    if resource_id:
+        # File stems: <resource_id> (ODS, Socrata) or <dataset_id>___<resource_id> (CKAN).
+        catalog.setdefault(resource_id.casefold(), entry)
+        if dataset_id:
+            catalog.setdefault(f"{dataset_id}___{resource_id}".casefold(), entry)
+
+
+def _add_socrata_item(
+    catalog: dict[str, dict[str, Any]], item: dict[str, Any], resource: dict[str, Any]
+) -> None:
+    """Add one Socrata (NYC) item to the catalogue: one item is one table resource.
+
+    Args:
+        catalog: The catalogue being built, by casefolded file stem.
+        item: The top-level item, for its classification.
+        resource: The item's ``resource``.
+    """
+    resource_id = str(resource.get("id") or "").strip()
+    if not resource_id:
+        return
+    classification = item.get("classification")
+    classification = classification if isinstance(classification, dict) else {}
+    tags = (
+        *_named_values(classification.get("tags")),
+        *_named_values(classification.get("domain_tags")),
+        str(classification.get("domain_category") or "").strip(),
+    )
+    catalog[resource_id.casefold()] = {
+        "title": str(resource.get("name") or "").strip(),
+        "resource_name": str(resource.get("name") or "").strip(),
+        "description": str(resource.get("description") or "").strip(),
+        "tags": tuple(tag for tag in tags if tag),
+        "columns": _named_values(resource.get("columns_name")),
+        "column_descriptions": _named_values(resource.get("columns_description")),
+    }
+
+
+def _add_ckan_package(catalog: dict[str, dict[str, Any]], item: dict[str, Any]) -> None:
+    """Add every resource of one CKAN (UK) package to the catalogue.
+
+    Local filenames use ``package_uuid___resource_uuid``, so each resource
+    keeps its own identity.
+
+    Args:
+        catalog: The catalogue being built, by casefolded file stem.
+        item: The package.
+    """
+    package_id = str(item.get("id") or "").strip()
+    if not package_id:
+        return
+    organization = item.get("organization")
+    organization = organization if isinstance(organization, dict) else {}
+    package_tags = (
+        *_named_values(item.get("tags")),
+        *_named_values(item.get("groups")),
+        str(item.get("theme-primary") or "").strip(),
+        str(organization.get("title") or organization.get("name") or "").strip(),
+    )
+    package_title = str(item.get("title") or item.get("name") or "").strip()
+    package_description = str(item.get("notes") or "").strip()
+    resources = item.get("resources")
+    for child in resources if isinstance(resources, list) else []:
+        if not isinstance(child, dict):
+            continue
+        resource_id = str(child.get("id") or "").strip()
+        if not resource_id:
+            continue
+        key = f"{package_id}___{resource_id}".casefold()
+        resource_title = str(child.get("name") or "").strip()
+        resource_description = str(child.get("description") or "").strip()
+        catalog[key] = {
+            "title": resource_title or package_title,
+            "resource_name": resource_title,
+            "publisher": str(organization.get("title") or organization.get("name") or "").strip(),
+            "description": " ".join(
+                part for part in (package_description, resource_description) if part
+            ),
+            "tags": tuple(tag for tag in package_tags if tag),
+            "columns": (),
+            "column_descriptions": (),
+        }
+
+
 @lru_cache(maxsize=8)
 def _load_normalized_metadata(path_text: str) -> dict[str, dict[str, Any]]:
     path = Path(path_text)
@@ -225,67 +364,13 @@ def _load_normalized_metadata(path_text: str) -> dict[str, dict[str, Any]]:
     for item in payload if isinstance(payload, list) else []:
         if not isinstance(item, dict):
             continue
-        # Socrata/NYC: one top-level item maps directly to one table resource.
         resource = item.get("resource")
-        if isinstance(resource, dict):
-            resource_id = str(resource.get("id") or "").strip()
-            if not resource_id:
-                continue
-            classification = item.get("classification")
-            classification = classification if isinstance(classification, dict) else {}
-            tags = (
-                *_named_values(classification.get("tags")),
-                *_named_values(classification.get("domain_tags")),
-                str(classification.get("domain_category") or "").strip(),
-            )
-            catalog[resource_id.casefold()] = {
-                "title": str(resource.get("name") or "").strip(),
-                "resource_name": str(resource.get("name") or "").strip(),
-                "description": str(resource.get("description") or "").strip(),
-                "tags": tuple(tag for tag in tags if tag),
-                "columns": _named_values(resource.get("columns_name")),
-                "column_descriptions": _named_values(resource.get("columns_description")),
-            }
-            continue
-
-        # CKAN/UK: one package contains multiple resources. Local filenames use
-        # ``package_uuid___resource_uuid``, so preserve resource-level identity.
-        package_id = str(item.get("id") or "").strip()
-        if not package_id:
-            continue
-        organization = item.get("organization")
-        organization = organization if isinstance(organization, dict) else {}
-        package_tags = (
-            *_named_values(item.get("tags")),
-            *_named_values(item.get("groups")),
-            str(item.get("theme-primary") or "").strip(),
-            str(organization.get("title") or organization.get("name") or "").strip(),
-        )
-        package_title = str(item.get("title") or item.get("name") or "").strip()
-        package_description = str(item.get("notes") or "").strip()
-        resources = item.get("resources")
-        for child in resources if isinstance(resources, list) else []:
-            if not isinstance(child, dict):
-                continue
-            resource_id = str(child.get("id") or "").strip()
-            if not resource_id:
-                continue
-            key = f"{package_id}___{resource_id}".casefold()
-            resource_title = str(child.get("name") or "").strip()
-            resource_description = str(child.get("description") or "").strip()
-            catalog[key] = {
-                "title": resource_title or package_title,
-                "resource_name": resource_title,
-                "publisher": str(
-                    organization.get("title") or organization.get("name") or ""
-                ).strip(),
-                "description": " ".join(
-                    part for part in (package_description, resource_description) if part
-                ),
-                "tags": tuple(tag for tag in package_tags if tag),
-                "columns": (),
-                "column_descriptions": (),
-            }
+        if "resource_id" in item and "columns" in item:
+            _add_orqa_record(catalog, item)
+        elif isinstance(resource, dict):
+            _add_socrata_item(catalog, item, resource)
+        else:
+            _add_ckan_package(catalog, item)
     return catalog
 
 
@@ -344,7 +429,31 @@ class DuckDBAgenticRetriever:
         if not self.table_dir.is_dir():
             raise ValueError(f"DuckDB retrieval table directory does not exist: {table_dir}")
 
+    def _orqa_metadata_path(self) -> Path | None:
+        """OrQA's normalized metadata of the lake whose table folder this is.
+
+        Returns:
+            The file config/lakes.yaml names for that lake (``orqa_metadata``),
+            or None when no lake names one or the file does not exist.
+        """
+        from lakegen.config.registry import lakes
+
+        for lake in lakes():
+            if not lake.orqa_metadata:
+                continue
+            try:
+                same = lake.tables_dir.resolve() == self.table_dir
+            except OSError:
+                continue
+            path = Path(lake.orqa_metadata)
+            if same and path.is_file():
+                return path
+        return None
+
     def _metadata_path(self) -> Path | None:
+        orqa = self._orqa_metadata_path()
+        if orqa is not None:
+            return orqa
         for ancestor in (self.table_dir, *self.table_dir.parents):
             candidate = ancestor / "metadata" / "metadata_retrieved_cleaned.json"
             if candidate.is_file():

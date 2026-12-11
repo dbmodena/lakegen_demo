@@ -1,5 +1,5 @@
 """prp_rerank_candidates (DiscoveryConfig flag): the production port of
-experiments/retrieval_lab's "V1" selection arm. When on with an llm, the
+legacy/experiments/retrieval_lab's "V1" selection arm. When on with an llm, the
 accumulated candidate pool is reranked once per search action by a pairwise
 LLM judge (PRP quicksort), each reranked candidate's card gains a short
 covers/lacks note -- all before the agent's own search/inspect/confirm

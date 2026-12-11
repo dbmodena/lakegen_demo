@@ -3,6 +3,53 @@
 Behaviour changes made during the refactor, by date. Everything else on the
 branch moves code without changing what a run does.
 
+## 2026-11-30
+
+- **A table too large to read whole is never loaded, when
+  `LAKEGEN_MAX_TABLE_LOAD_GB` is set.** A table's whole-read memory is
+  estimated as OrQA estimates it (`table_io.estimate_load_bytes`: the first
+  20,000 rows' deep memory per row times the row count, times 1.6; a CSV's file
+  size times 2 times 1.6), once per file version and process. A selected table
+  over the limit is marked NOT LOADABLE in the coder's table context and gets
+  no full-file value profile; code that loads it through a literal path is
+  refused at preflight (`table_too_large`, not counted as a run) with what to
+  do instead; and, in a run that has such a table, pandas' `read_csv`,
+  `read_parquet` and `read_table` refuse its path however the code built it
+  (`TABLE_TOO_LARGE`). The snapshot-year check skips its full-column read of
+  such a table. A table whose estimate cannot be made is not refused. Unset or
+  blank, nothing is estimated and nothing changes; the retrieval corpus is the
+  same either way.
+
+## 2026-11-24
+
+- **The webapp's settings no longer leave the start page, and what a run
+  streams no longer garbles.** Saving the chat settings (model, retriever,
+  agent mode) is confirmed in a toast instead of a chat message, which started
+  the conversation and took the starter questions off the page. The keyword
+  writer's and the coder's output and the model's reasoning each stream into a
+  sub-step of their own (`streaming.LivePlaceholder`), open while they stream
+  and collapsed after, instead of sharing the phase step's text, where the two
+  streams interleaved under the wrong headers. The coder agent now hands its
+  placeholder the whole text so far, as the keyword writer does
+  (`_run_coder_agent`); it handed each new piece, which the chat showed one
+  paragraph per piece and dropped when a piece repeated. The final message is
+  the answer, the links to `generated_code.py` and `execution_output.txt`
+  (Chainlit links a side element only where its name is in the text, so they
+  never showed) and one line of tokens per phase; it no longer repeats the
+  answer of the synthesis step or the coding step's attempts. The table review
+  names the tables by title; the unified agent's trace is a collapsed step
+  under its summary instead of the summary's tail; the coder's rejection is no
+  longer announced twice; Stop no longer adds a second "stopped" message to
+  Chainlit's own; a question sent during another run says it was not queued
+  (it never was). The UI interaction goldens are re-recorded; the pipeline
+  goldens change only in how the placeholders are described.
+- **The coder's tool calls are no longer labelled "Phase 2".** The coder is
+  the only agent left that streams through `agent_activity`'s tool blocks, and
+  they read "Tool #1: Run analysis" / "Tool #1 result" instead of "Phase 2 tool
+  #1: Run tool"; the label names the coder's tool (`TOOL_LABELS`), or gives the
+  tool's own name. `summarize_tool_calls` counts both headers, so traces
+  written before still count.
+
 ## 2026-11-02
 
 - **A third dedicated endpoint, and the model picker names what each one

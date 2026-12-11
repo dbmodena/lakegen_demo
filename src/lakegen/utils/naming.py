@@ -185,6 +185,46 @@ def catalogue_title(package_title: object, resource_name: object, *, fallback: o
     return " ".join(parts) or strip_format_noise(fallback)
 
 
+def search_title(title: object, resource_name: object) -> str:
+    """The title a table of OrQA's metadata is searched under.
+
+    The dataset's title, then the file's own name when that name adds something.
+
+    The same rule as OrQA's Solr builder (``solr.build.search_title``), so the
+    DuckDB catalogue and the Solr cores name a table alike. Unlike
+    :func:`catalogue_title`, the title is kept exactly as given when no name is
+    added: a record without a file name of its own keeps its title.
+
+    Args:
+        title: The dataset's title.
+        resource_name: The file's own name.
+
+    Returns:
+        The title, followed by the name without format noise and without a
+        leading repeat of the title; the title alone when the name is empty,
+        says nothing but its format ("CSV"), or is already in the title.
+
+    Examples:
+        >>> search_title("Dataset: IPO payments", "2023 January Return")
+        'Dataset: IPO payments 2023 January Return'
+        >>> search_title("HMRC prompt payment data", "HMRC prompt payment data - April 2018 to March 2019")
+        'HMRC prompt payment data April 2018 to March 2019'
+        >>> search_title("Abstraction Licensing", "CSV")
+        'Abstraction Licensing'
+        >>> search_title("Belfast City Parks", "City Parks")
+        'Belfast City Parks'
+    """
+    given = str(title or "")
+    title_text = " ".join(given.split())
+    raw = " ".join(str(resource_name or "").split())
+    name = strip_format_noise(raw)
+    if title_text and name.casefold().startswith(title_text.casefold()):
+        name = name[len(title_text) :].strip(_SEPARATORS)
+    if is_uninformative(name) or name.casefold() in title_text.casefold():
+        return given if title_text else raw
+    return f"{title_text} {name}" if title_text else name
+
+
 def clean_catalogue_text(value: object) -> str:
     """Catalogue text as the plain words a reader of the portal sees.
 

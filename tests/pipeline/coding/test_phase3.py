@@ -2633,6 +2633,66 @@ def test_unread_generated_looking_column_still_fails_preflight():
     assert result.unresolved_required == ("total_permits",)
 
 
+def test_preflight_accepts_labels_the_program_writes():
+    # Programs the preflight refused in the OrQA benchmark runs (2026-12-04), reduced: each reads only labels it
+    # writes itself, so none may be refused as a missing source column.
+    columns = ["dateobserved", "laeq_d", "laeq_n", "status", "value", "k", "Agency Name"]
+    programs = {
+        "dict rows read back": "rows = []\nfor s, d in tables.items():\n"
+        "    rows.append({'street': s, 'diff': d['laeq_d'].mean() - d['laeq_n'].mean()})\n"
+        "res = pd.DataFrame(rows)\nbest = res.sort_values('diff')['street'].iloc[0]\n",
+        "plain dict results": "out = [{'delta': 1.0, 'sensor': 'a'}]\n"
+        "top = max(out, key=lambda r: r['delta'])\nprint(top['sensor'])\n",
+        "function returns a record": "def f(d):\n    return {'mes': 1, 'laeq_mes': d['laeq_d'].max()}\n"
+        "r = f(df)\nprint(r['mes'], r['laeq_mes'])\n",
+        "merge suffixes": "m = a.merge(b, on='k', suffixes=('_2022', '_2025'))\n"
+        "m['increase'] = m['value_2025'] - m['value_2022']\n",
+        "default merge suffixes": "m = a.merge(b, on='k')\nprint(m['value_x'] - m['value_y'])\n",
+        "join suffixes": "m = a.join(b, lsuffix='_cadiz', rsuffix='_carles')\nprint(m['laeq_d_cadiz'])\n",
+        "f-string label": "rates = pd.DataFrame()\nfor y in (2012, 2013):\n"
+        "    rates[f'rate_{y}'] = df['value']\nprint(rates['rate_2012'])\n",
+        "rename lambda": "e = df.rename(columns=lambda c: f'Exec_{c}')\nprint(e['Exec_Agency Name'])\n",
+        "rename mapping variable": "names = {'value': 'per100k'}\nd = df.rename(columns=names)\n"
+        "print(d['per100k'])\n",
+        "pivoted data values": "p = df[df['status'].isin(['New', 'Updated'])]"
+        ".pivot(index='k', columns='status', values='value')\nprint(p['New'] - p['Updated'])\n",
+        "columns of a constructor": "t = pd.DataFrame(data, columns=['street', 'mean'])\nprint(t['mean'])\n",
+        "merge indicator": "m = a.merge(b, on='k', how='outer', indicator=True)\nprint(m['_merge'])\n",
+    }
+    for label, code in programs.items():
+        result = resolve_generated_code_columns(code, columns)
+        assert result.unresolved_required == (), label
+
+
+def test_preflight_still_refuses_source_columns_the_program_never_writes():
+    columns = ["dateobserved", "laeq_d", "value", "k"]
+    programs = {
+        "read inside a record": (
+            "rows = [{'mean': df['invented_metric'].mean()}]\n",
+            "invented_metric",
+        ),
+        "agg mapping key": (
+            "spec = {'invented_metric': 'mean'}\nout = df.agg(spec)\nprint(df['invented_metric'])\n",
+            "invented_metric",
+        ),
+        "astype mapping key": (
+            "df = df.astype({'invented_metric': float})\nprint(df['invented_metric'])\n",
+            "invented_metric",
+        ),
+        "rename source key": (
+            "d = df.rename(columns={'invented_metric': 'x'})\nprint(df['invented_metric'])\n",
+            "invented_metric",
+        ),
+        "suffix on a missing stem": (
+            "m = a.merge(b, on='k', suffixes=('_a', '_b'))\nprint(m['invented_a'])\n",
+            "invented_a",
+        ),
+    }
+    for label, (code, missing) in programs.items():
+        result = resolve_generated_code_columns(code, columns)
+        assert result.unresolved_required == (missing,), label
+
+
 def test_code_generator_schema_uses_exact_file_columns_not_solr_field_aliases():
     frame = pd.DataFrame({"Mbps Bandwidth": [10], "Construction Year": [2020]})
 
@@ -2807,3 +2867,52 @@ def test_auto_repair_patches_only_the_failing_post_rename_reference():
 def test_auto_repair_declines_without_rename_evidence():
     error = "FATAL ERROR: KeyError for column 'X'. Failing line 2: `y = df['X']`."
     assert CoderTools._auto_repair_renamed_column("df = 1\ny = df['X']", error) is None
+
+
+def test_the_coder_hands_its_placeholder_the_whole_text_so_far(monkeypatch):
+    """The agent streams pieces; the placeholder, like the keyword writer's, is given the whole text."""
+    from types import SimpleNamespace
+
+    from lakegen.llm import agent_runner
+    from lakegen.pipeline.coding.agent import _run_coder_agent
+
+    def run_agent_workflow(*, emit_stream, **_kwargs):
+        for piece in ("I will", " ", " ", "", "\n**tool #1**\n"):
+            emit_stream(piece)
+        return "done"
+
+    monkeypatch.setattr(agent_runner, "run_agent_workflow", run_agent_workflow)
+    shown = []
+    placeholder = SimpleNamespace(markdown=shown.append)
+
+    response, exhausted = _run_coder_agent(
+        object(),
+        "system",
+        "user",
+        state=SimpleNamespace(),
+        manager=SimpleNamespace(get_tools=list),
+        stream_placeholder=placeholder,
+        cancel_check=None,
+    )
+
+    assert (response, exhausted) == ("done", False)
+    assert shown == ["I will", "I will ", "I will  ", "I will  \n**tool #1**\n"]
+
+
+def test_the_coder_tool_blocks_name_the_tool_without_a_phase():
+    from types import SimpleNamespace
+
+    from lakegen.llm.agent_activity import format_phase2_tool_call, format_phase2_tool_result
+
+    call = SimpleNamespace(tool_name="run_analysis", tool_kwargs={"code": "print(1)"})
+    result = SimpleNamespace(
+        tool_name="run_analysis", tool_output=SimpleNamespace(content="1", is_error=False)
+    )
+    unknown = SimpleNamespace(tool_name="peek", tool_kwargs={})
+
+    assert "**Tool #3: Run analysis**\n- Tool: `run_analysis`" in format_phase2_tool_call(call, 3)
+    assert "**Tool #3 result**\n- Tool: `run_analysis`\n- Status: `done`" in (
+        format_phase2_tool_result(result, 3)
+    )
+    assert "**Tool #4: peek**" in format_phase2_tool_call(unknown, 4)
+    assert "Phase 2" not in format_phase2_tool_call(call, 3) + format_phase2_tool_result(result, 3)

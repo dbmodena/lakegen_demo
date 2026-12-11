@@ -9,7 +9,9 @@ multi-threaded full-lake scans -- and no polars release after 1.40.1 lists a
 matching fix.
 
 The defence is a process boundary. Every polars call in this module runs in a
-worker started as ``python -m lakegen.retrieval.pneuma.cell_scan``, and the process that calls
+worker started as ``python -c 'from lakegen.retrieval.pneuma import cell_scan; cell_scan._serve()'``
+(not ``-m``: the package imports this module first, and runpy would then warn
+that it is already in ``sys.modules``), and the process that calls
 :func:`run` never runs a polars query (this module never imports polars there;
 the application may still import it through dependencies such as ``valentine``,
 which is harmless -- the crash needs queries, not an import). A worker that dies
@@ -469,6 +471,8 @@ def _serve() -> None:
 
 # ----------------------------------------------------------------- parent side
 
+_SERVE = "from lakegen.retrieval.pneuma import cell_scan; cell_scan._serve()"
+
 
 def _start_worker(workers: int = 1) -> subprocess.Popen[bytes]:
     """Start one worker process, sharing the cores among ``workers`` of them."""
@@ -483,7 +487,7 @@ def _start_worker(workers: int = 1) -> subprocess.Popen[bytes]:
     return subprocess.Popen(
         # faulthandler turns a native crash into a traceback on stderr, which is
         # the only diagnostic a segfault leaves behind.
-        [sys.executable, "-X", "faulthandler", "-m", "lakegen.retrieval.pneuma.cell_scan"],
+        [sys.executable, "-X", "faulthandler", "-c", _SERVE],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         env=env,
@@ -672,7 +676,3 @@ def run(operation: str, tasks: Sequence[tuple[Any, ...]], *, workers: int) -> li
     if state["error"] is not None:
         raise state["error"]
     return results
-
-
-if __name__ == "__main__":
-    _serve()

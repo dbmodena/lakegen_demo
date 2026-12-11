@@ -27,8 +27,14 @@ from lakegen.datastructures.evaluation import EvaluationContext
 from lakegen.datastructures.outcomes import CodeOutcome, CodeStatus, DiscoveryOutcome
 from lakegen.pipeline.coding.attempts import CodeAttemptEvaluator
 from lakegen.pipeline.coding.sweep import run_coder_context_sweep
-from lakegen.pipeline.discovery.keywords import KeywordSearch, strict_and_count
+from lakegen.pipeline.discovery.keywords import (
+    GrepCommandCheck,
+    KeywordSearch,
+    grep_command_count,
+    strict_and_count,
+)
 from lakegen.pipeline.discovery.state import DiscoveryState
+from lakegen.pipeline.evaluation.code import matched_reference
 from lakegen.pipeline.evaluation.output_validation import AnswerDisposition, validate_answer
 from lakegen.pipeline.evidence.candidates import rejection_feedback_hint
 from lakegen.pipeline.observability.recorder import Recorder
@@ -238,7 +244,9 @@ class SemanticJudge:
         judgment, judge_tokens = run.deps.judge_semantic_code_result(
             question=run.question,
             expected_description=run.benchmark.expected_description,
-            reference_result=run.benchmark.reference_result,
+            reference_result=matched_reference(
+                evaluation, run.benchmark.reference_result, run.benchmark.reference_alternatives
+            ),
             selected_tables=run.state.selected,
             selected_metadata=run.state.solr_meta,
             generated_code=generated.clean_code or generated.code_raw,
@@ -481,6 +489,12 @@ class DiscoveryStage:
             if count is not None
             else None
         )
+        if ctx.retrieval.mode.writes_grep_command:
+            search = GrepCommandCheck(
+                1 + run.experiment.discovery.max_zero_result_retries,
+                count=grep_command_count(ctx.retrieval, ctx.tables_dir, run.solr),
+                source=ctx.retrieval.mode.grep_source,
+            )
         # The first message stays the same through the round's conversation.
         known_bans = [sorted(ban) for ban in state.zero_result_bans]
         follow_ups: list[tuple[str, str]] = []
@@ -497,6 +511,12 @@ class DiscoveryStage:
                 verbatim_entities=ctx.retrieval.mode.verbatim_entities,
                 zero_result_sets=known_bans,
                 follow_ups=list(follow_ups),
+                # Passed in grep mode only: the recorded calls of the other modes stay as they were.
+                **(
+                    {"grep_command": True, "grep_source": ctx.retrieval.mode.grep_source}
+                    if ctx.retrieval.mode.writes_grep_command
+                    else {}
+                ),
                 **run.hooks.placeholder_kwargs(cancel=False),
             )
             run.recorder.phase_invocation_counts["discovery"] += 1
@@ -533,7 +553,11 @@ class DiscoveryStage:
         state.attempted_keywords.extend(state.keywords)
         state.attempted_keywords = list(dict.fromkeys(state.attempted_keywords))
         state.carry(outcome.keep_tables, outcome.skip_tables)
-        state.hint = rejection_feedback_hint(state.reasoning, outcome.keep_tables)
+        state.hint = rejection_feedback_hint(
+            state.reasoning,
+            outcome.keep_tables,
+            grep_command=self.run.ctx.retrieval.mode.writes_grep_command,
+        )
         state.architect_feedback = state.hint
         if attempt.last:
             surviving = [t for t in outcome.candidates if t.casefold() not in state.excluded_tables]

@@ -9,7 +9,7 @@ These are the API's normalisers, the ones every stored metric was computed
 with. The paper analysis (``records.resource_id``, which also strips
 whitespace) and the service's CSV log (a regex over the suffixes, gold ids
 taken whole) agree with them on every id stored in the jobs under
-/data/bilel/lakegen/jobs (checked on 2026-10-08: 1,090 selected tables, 3,084
+/data/bilel/lakegen/legacy/jobs (checked on 2026-10-08: 1,090 selected tables, 3,084
 ranked ids, 1,354 gold ids), which is why they are not kept as variants.
 """
 

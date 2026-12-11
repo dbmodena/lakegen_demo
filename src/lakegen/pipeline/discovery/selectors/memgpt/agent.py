@@ -241,7 +241,7 @@ class MemGPTAgent:
             a table that shows it.
         queue_gate: confirm is refused while STATE queues an uninspected candidate that matches the
             requirements as well as the selection (an alternative never looked at); off, only an open
-            requirement refuses it. Measured in experiments/coverage_lab (decision2): the 73 refusals of
+            requirement refuses it. Measured in legacy/experiments/coverage_lab (decision2): the 73 refusals of
             this kind led to inspections that changed no selection.
         memory_cls: The memory the agent keeps (an experiment's variant subclasses it).
         memory: The selection's working memory.

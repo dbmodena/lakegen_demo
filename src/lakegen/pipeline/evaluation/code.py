@@ -6,8 +6,10 @@ import json
 import math
 import re
 import statistics
-from collections import Counter
+from collections import Counter, defaultdict, deque
 from collections.abc import Mapping, Sequence
+from contextvars import ContextVar
+from itertools import chain, combinations, pairwise
 from typing import Any
 
 EVALUATION_MARKER = "__LAKEGEN_EVAL_JSON__"
@@ -18,6 +20,10 @@ _ORDER_WORDS = re.compile(
     re.IGNORECASE,
 )
 _ORDER_NOT_REQUIRED = re.compile(r"\border\s+(?:is\s+)?not\s+required\b", re.IGNORECASE)
+# The one column of a plain list of values read as records. Columns are mapped by
+# normalized name before value, so the name must not normalize like a real column
+# (``value``, ``item``): the result's own column of that name would take it.
+_LIST_ITEM_COLUMN = "__lakegen_list_item__"
 
 
 def evaluation_output_instruction() -> str:
@@ -135,6 +141,20 @@ def _values_equal(
 
 
 def _records(value: Any, expected_columns: Sequence[str]) -> list[dict[str, Any]] | None:
+    """A value as records, or None when it has no record shape.
+
+    A list of records, a mapping of equal-length columns and a single mapping
+    are records already. A list of plain values is one column: named
+    ``_LIST_ITEM_COLUMN`` when no column is expected (a reference read on its
+    own), else the one expected column, which also takes a lone scalar.
+
+    Args:
+        value: The reference or result value.
+        expected_columns: The reference's columns; empty when reading the reference.
+
+    Returns:
+        The records, or None.
+    """
     if isinstance(value, Mapping):
         if value and all(isinstance(item, (list, tuple)) for item in value.values()):
             lengths = {len(item) for item in value.values()}
@@ -154,6 +174,8 @@ def _records(value: Any, expected_columns: Sequence[str]) -> list[dict[str, Any]
         return [dict(item) for item in value]
     if len(expected_columns) == 1:
         return [{expected_columns[0]: item} for item in value]
+    if not expected_columns and not any(isinstance(item, (Mapping, list, tuple)) for item in value):
+        return [{_LIST_ITEM_COLUMN: item} for item in value]
     return None
 
 
@@ -183,6 +205,11 @@ def _value_multisets_equal(left: Sequence[Any], right: Sequence[Any]) -> bool:
     """Compare column values without relying on row order."""
     if len(left) != len(right):
         return False
+    keys = _row_keys(
+        [(left, right, None, (_FLOAT_REL_TOL, _FLOAT_ABS_TOL))], len(left) * len(right)
+    )
+    if keys is not None:
+        return Counter(keys[0]) == Counter(keys[1])
     unmatched = set(range(len(right)))
     for left_value in left:
         match = next(
@@ -262,6 +289,176 @@ def _rows_equal(
         )
         for expected_column, actual_column in columns.items()
     )
+
+
+# Pairing equal values. The comparisons below pair each reference value (or row) with the first
+# unmatched result value equal to it; comparing pair by pair costs the product of their counts,
+# which a result of 278,230 rows (TARGET's bird_406) turned into days. Numbers are equal within
+# a tolerance, so values cannot simply be hashed. But when every value of a column is null, text
+# or a single number, and no two of the column's distinct numbers lie within its tolerance, two
+# values are equal exactly when their keys are: the pairing then runs on dictionaries, in linear
+# time, with the same pairs as before. Other columns are still compared pair by pair while that
+# stays under _COMPARISON_BUDGET; beyond it, their numbers are rounded to the tolerance's digits
+# and the evaluation says ``approximate_matching``.
+_COMPARISON_BUDGET = 5_000_000
+_KEYED_COMPARISON_BUDGET = 20_000_000
+_APPROXIMATE_COLUMN_SETS = 64
+_approximated: ContextVar[bool] = ContextVar("lakegen_code_approximated", default=False)
+
+Key = tuple[Any, ...]
+# A column to key: its reference values, its result values, the lenient scale it is compared
+# at (None: ``_values_equal``), and its numeric tolerance (rel, abs).
+_KeyColumn = tuple[Sequence[Any], Sequence[Any], float | None, tuple[float, float]]
+
+
+def _key(value: Any, side: int, index: int, scale: float | None) -> Key | None:
+    """A value's key under ``_values_equal`` (scale None) or ``_cell_match`` at ``scale``.
+
+    Args:
+        value: The value.
+        side: 0 for a reference value, 1 for a result value (the scale applies to the reference).
+        index: The value's position, which keeps a value that equals nothing apart.
+        scale: The lenient scale, or None.
+
+    Returns:
+        The key, or None when the value has none (not null, text or a single number).
+    """
+    if scale is None or scale == 1.0:
+        if _is_null(value):
+            return ("null",)
+        if isinstance(value, bool) or not isinstance(value, (str, int, float)):
+            return None
+        numbers = _numeric_candidates(value)
+        if len(numbers) > 1 or (numbers and math.isnan(numbers[0])):
+            return None
+        if numbers:
+            return ("n", numbers[0])
+        text = str(value).strip()
+        return ("s", text if scale is None else text.casefold())
+    number = _numeric(value)
+    if number is None or math.isnan(number):
+        return ("none", side, index)
+    return ("n", number * scale if side == 0 else number)
+
+
+def _rounded(number: float, tolerance: tuple[float, float]) -> float:
+    """A number rounded to the digits its relative tolerance keeps."""
+    rel, absolute = tolerance
+    if not math.isfinite(number):
+        return number
+    if abs(number) <= absolute:
+        return 0.0
+    digits = 15 if rel <= 0 else min(15, max(1, round(-math.log10(rel))))
+    return float(f"{number:.{digits}g}")
+
+
+def _rounded_key(
+    value: Any, side: int, index: int, scale: float | None, tolerance: tuple[float, float]
+) -> Key:
+    """An approximate key for any value: ``_key`` with numbers rounded (``_rounded``)."""
+    if scale is None or scale == 1.0:
+        if _is_null(value):
+            return ("null",)
+        numbers = _numeric_candidates(value)
+        if numbers and not math.isnan(numbers[0]):
+            return ("n", _rounded(numbers[0], tolerance))
+        text = str(value).strip()
+        return ("s", text.casefold() if scale == 1.0 and isinstance(value, str) else text)
+    number = _numeric(value)
+    if number is None or math.isnan(number):
+        return ("none", side, index)
+    return ("n", _rounded(number * scale if side == 0 else number, tolerance))
+
+
+def _exact_keys(column: _KeyColumn) -> tuple[list[Key], list[Key]] | None:
+    """A column's keys when equal keys mean equal values (see above), else None."""
+    left, right, scale, tolerance = column
+    keys: tuple[list[Key], list[Key]] = ([], [])
+    for side, values in enumerate((left, right)):
+        for index, value in enumerate(values):
+            key = _key(value, side, index, scale)
+            if key is None:
+                return None
+            keys[side].append(key)
+    numbers = sorted({key[1] for key in chain(*keys) if key[0] == "n"})
+    rel, absolute = tolerance
+    # Twice the tolerance: no two distinct numbers, adjacent or not, are within it.
+    if any(math.isclose(a, b, rel_tol=2 * rel, abs_tol=2 * absolute) for a, b in pairwise(numbers)):
+        return None
+    return keys
+
+
+def _row_keys(
+    columns: Sequence[_KeyColumn], comparisons: int
+) -> tuple[list[Key], list[Key]] | None:
+    """The rows' keys over ``columns`` (one key per column), when they can stand for the rows.
+
+    Args:
+        columns: The columns compared, each a ``_KeyColumn``.
+        comparisons: What comparing the rows pair by pair would cost.
+
+    Returns:
+        The reference rows' and result rows' keys: exact ones, or rounded ones (and the
+        evaluation marked approximate) for the columns without exact keys when the pair by
+        pair comparison would pass ``_COMPARISON_BUDGET``; None when the rows are to be
+        compared pair by pair.
+    """
+    found = [_exact_keys(column) for column in columns]
+    if any(keys is None for keys in found):
+        if comparisons <= _COMPARISON_BUDGET:
+            return None
+        _approximated.set(True)
+        for position, (left, right, scale, tolerance) in enumerate(columns):
+            if found[position] is None:
+                found[position] = (
+                    [_rounded_key(v, 0, i, scale, tolerance) for i, v in enumerate(left)],
+                    [_rounded_key(v, 1, i, scale, tolerance) for i, v in enumerate(right)],
+                )
+    return (
+        list(zip(*(keys[0] for keys in found if keys), strict=True)),
+        list(zip(*(keys[1] for keys in found if keys), strict=True)),
+    )
+
+
+def _strict_key_columns(
+    reference_rows: Sequence[Mapping[str, Any]],
+    actual_rows: Sequence[Mapping[str, Any]],
+    columns: Mapping[str, str],
+    tolerances: Mapping[str, tuple[float, float]],
+) -> list[_KeyColumn]:
+    """The mapped columns as ``_rows_equal`` compares them."""
+    return [
+        (
+            [row.get(expected) for row in reference_rows],
+            [row.get(actual) for row in actual_rows],
+            None,
+            tolerances.get(expected, (_FLOAT_REL_TOL, _FLOAT_ABS_TOL)),
+        )
+        for expected, actual in columns.items()
+    ]
+
+
+def _first_equal_pairs(left: Sequence[Key], right: Sequence[Key]) -> list[tuple[int, int]]:
+    """Each left key paired with the first unpaired right position holding the same key."""
+    positions: defaultdict[Key, deque[int]] = defaultdict(deque)
+    for position, key in enumerate(right):
+        positions[key].append(position)
+    pairs = []
+    for position, key in enumerate(left):
+        waiting = positions.get(key)
+        if waiting:
+            pairs.append((position, waiting.popleft()))
+    return pairs
+
+
+def _keys_contained(left: Sequence[Key], right: Sequence[Key]) -> bool:
+    """Whether every left key finds a right key of its own (a multiset inside another)."""
+    available = Counter(right)
+    for key in left:
+        if available[key] <= 0:
+            return False
+        available[key] -= 1
+    return True
 
 
 def _contract_tolerances(contract: Mapping[str, Any]) -> dict[str, tuple[float, float]]:
@@ -365,6 +562,45 @@ def _lenient_row_candidates(value: Any) -> list[list[dict[str, Any]]]:
     return views
 
 
+def _lenient_rows_align(
+    reference_rows: Sequence[Mapping[str, Any]],
+    actual_rows: Sequence[Mapping[str, Any]],
+    mapping: Mapping[str, tuple[str, float]],
+) -> bool:
+    """Whether every reference row finds its own result row, cell by cell under ``mapping``."""
+    keys = _row_keys(
+        [
+            (
+                [row.get(column) for row in reference_rows],
+                [row.get(actual) for row in actual_rows],
+                scale,
+                (_FLOAT_REL_TOL, _FLOAT_ABS_TOL),
+            )
+            for column, (actual, scale) in mapping.items()
+        ],
+        len(reference_rows) * len(actual_rows),
+    )
+    if keys is not None and mapping:
+        return _keys_contained(*keys)
+    unmatched = set(range(len(actual_rows)))
+    for expected_row in reference_rows:
+        match = next(
+            (
+                index
+                for index in sorted(unmatched)
+                if all(
+                    _cell_match(expected_row.get(column), actual_rows[index].get(actual), scale)
+                    for column, (actual, scale) in mapping.items()
+                )
+            ),
+            None,
+        )
+        if match is None:
+            return False
+        unmatched.remove(match)
+    return True
+
+
 def _lenient_table_match(
     reference_rows: Sequence[Mapping[str, Any]],
     actual_rows: Sequence[Mapping[str, Any]],
@@ -388,28 +624,9 @@ def _lenient_table_match(
         if not options[expected_column]:
             return False
 
-    def rows_align(mapping: Mapping[str, tuple[str, float]]) -> bool:
-        unmatched = set(range(len(actual_rows)))
-        for expected_row in reference_rows:
-            match = next(
-                (
-                    index
-                    for index in sorted(unmatched)
-                    if all(
-                        _cell_match(expected_row.get(column), actual_rows[index].get(actual), scale)
-                        for column, (actual, scale) in mapping.items()
-                    )
-                ),
-                None,
-            )
-            if match is None:
-                return False
-            unmatched.remove(match)
-        return True
-
     def search(index: int, mapping: dict[str, tuple[str, float]], used: set[str]) -> bool:
         if index == len(expected_columns):
-            return rows_align(mapping)
+            return _lenient_rows_align(reference_rows, actual_rows, mapping)
         column = expected_columns[index]
         for actual_column, scale in options[column]:
             if actual_column in used:
@@ -432,6 +649,11 @@ def _cell_match(expected: Any, actual: Any, scale: float) -> bool:
 
 
 def _multiset_match(expected: Sequence[Any], actual: Sequence[Any], scale: float) -> bool:
+    keys = _row_keys(
+        [(expected, actual, scale, (_FLOAT_REL_TOL, _FLOAT_ABS_TOL))], len(expected) * len(actual)
+    )
+    if keys is not None:
+        return _keys_contained(*keys)
     unmatched = set(range(len(actual)))
     for value in expected:
         match = next((i for i in sorted(unmatched) if _cell_match(value, actual[i], scale)), None)
@@ -490,11 +712,16 @@ def evaluate_code_result(
     actual_result: Any,
     expected_description: str = "",
     evaluation_contract: Mapping[str, Any] | None = None,
+    reference_alternatives: Sequence[Any] = (),
 ) -> dict[str, Any]:
     """Compare a structured generated result with the benchmark reference.
 
     The strict comparison decides the match; ``lenient_result_match`` is
-    added as a diagnostic.
+    added as a diagnostic. A reference with tied rows has several equally
+    correct answers: the result is compared with the reference and with each
+    of ``reference_alternatives``, and the best comparison is kept (an exact
+    match, then a representation-equivalent one, then a lenient one).
+    ``matched_reference`` says which: ``"reference"`` or ``"alternative_<i>"``.
 
     Args:
         expected_result_type: The reference's result type (number, table, list).
@@ -502,22 +729,72 @@ def evaluate_code_result(
         actual_result: The generated structured result.
         expected_description: The benchmark's description, read for ordering words.
         evaluation_contract: The evaluation contract, if any.
+        reference_alternatives: The other answers the benchmark accepts, each
+            shaped like ``reference_result``.
 
     Returns:
-        The evaluation, as ``_evaluate_code_result_strict`` returns it, with
-        ``lenient_result_match``.
+        The best evaluation, as ``_evaluate_code_result_strict`` returns it, with
+        ``lenient_result_match``, ``matched_reference`` and
+        ``reference_alternative_count``; ``approximate_matching`` when a result too
+        large to compare value by value was paired on rounded numbers (see ``_row_keys``).
     """
-    evaluation = _evaluate_code_result_strict(
-        expected_result_type=expected_result_type,
-        reference_result=reference_result,
-        actual_result=actual_result,
-        expected_description=expected_description,
-        evaluation_contract=evaluation_contract,
-    )
-    evaluation["lenient_result_match"] = lenient_result_match(
-        expected_result_type, reference_result, actual_result
-    )
-    return evaluation
+    alternatives = list(reference_alternatives or ())
+    approximated = _approximated.set(False)
+
+    def compare(label: str, reference: Any) -> dict[str, Any]:
+        evaluation = _evaluate_code_result_strict(
+            expected_result_type=expected_result_type,
+            reference_result=reference,
+            actual_result=actual_result,
+            expected_description=expected_description,
+            evaluation_contract=evaluation_contract,
+        )
+        evaluation["lenient_result_match"] = lenient_result_match(
+            expected_result_type, reference, actual_result
+        )
+        evaluation["matched_reference"] = label
+        return evaluation
+
+    def rank(evaluation: Mapping[str, Any]) -> tuple[bool, bool, bool]:
+        return (
+            bool(evaluation.get("exact_result_match")),
+            bool(evaluation.get("representation_equivalent_match")),
+            bool(evaluation.get("lenient_result_match")),
+        )
+
+    best = compare("reference", reference_result)
+    for index, alternative in enumerate(alternatives):
+        if rank(best)[0]:
+            break
+        evaluation = compare(f"alternative_{index}", alternative)
+        if rank(evaluation) > rank(best):
+            best = evaluation
+    best["reference_alternative_count"] = len(alternatives)
+    if _approximated.get():
+        best["approximate_matching"] = True
+    _approximated.reset(approximated)
+    return best
+
+
+def matched_reference(
+    evaluation: Mapping[str, Any], reference_result: Any, reference_alternatives: Sequence[Any]
+) -> Any:
+    """The reference an evaluation was decided against (see ``evaluate_code_result``).
+
+    Args:
+        evaluation: The evaluation, with its ``matched_reference`` label.
+        reference_result: The benchmark's reference result.
+        reference_alternatives: The other answers the benchmark accepts.
+
+    Returns:
+        The matched alternative, or ``reference_result``.
+    """
+    label = str(evaluation.get("matched_reference") or "")
+    if label.startswith("alternative_"):
+        index = int(label.split("_", 1)[1])
+        if 0 <= index < len(reference_alternatives):
+            return reference_alternatives[index]
+    return reference_result
 
 
 def _numeric_errors(
@@ -698,6 +975,13 @@ def _matched_row_pairs(
     matched_pairs: list[tuple[int, int]] = []
     if not columns:
         return matched_pairs
+    keys = _row_keys(
+        _strict_key_columns(reference_rows, actual_rows, columns, tolerances),
+        len(reference_rows) * len(actual_rows),
+    )
+    if keys is not None:
+        # Rows equal on every column share their key; the key columns narrow nothing further.
+        return _first_equal_pairs(*keys)
     for expected_index, expected_row in enumerate(reference_rows):
         candidates = sorted(unmatched_actual)
         mapped_keys = {column: columns[column] for column in key_columns if column in columns}
@@ -733,6 +1017,89 @@ def _order_correct(
     )
 
 
+def _approximate_cell_matches(
+    left_keys: Sequence[Key], right_keys: Mapping[int, Key], width: int
+) -> int:
+    """Equal cells of leftover rows too many to compare pair by pair, approximately.
+
+    The rows are paired greedily on ever smaller sets of columns (all but one, then fewer,
+    at most ``_APPROXIMATE_COLUMN_SETS`` sets), each through a dictionary; a pair counts its
+    equal cells. Like the exact pairing, each reference row takes one result row.
+
+    Args:
+        left_keys: The leftover reference rows' keys, in order.
+        right_keys: The leftover result rows' keys, by row.
+        width: The number of mapped columns.
+
+    Returns:
+        The equal cells of the pairs.
+    """
+    left = list(range(len(left_keys)))
+    right = sorted(right_keys)
+    column_sets = [
+        columns for size in range(width - 1, 0, -1) for columns in combinations(range(width), size)
+    ][:_APPROXIMATE_COLUMN_SETS]
+    cells = 0
+    for columns in column_sets:
+        if not left or not right:
+            break
+        positions: defaultdict[Key, deque[int]] = defaultdict(deque)
+        for row in right:
+            positions[tuple(right_keys[row][column] for column in columns)].append(row)
+        unpaired, used = [], set()
+        for row in left:
+            waiting = positions.get(tuple(left_keys[row][column] for column in columns))
+            if not waiting:
+                unpaired.append(row)
+                continue
+            partner = waiting.popleft()
+            used.add(partner)
+            cells += sum(a == b for a, b in zip(left_keys[row], right_keys[partner], strict=True))
+        left, right = unpaired, [row for row in right if row not in used]
+    return cells
+
+
+def _keyed_cell_matches(
+    left_keys: Sequence[Key],
+    right_keys: Mapping[int, Key],
+    remaining_actual: set[int],
+    width: int,
+    comparisons: int,
+) -> int:
+    """``_unmatched_cell_matches`` on the leftover rows' keys (``_row_keys``).
+
+    Args:
+        left_keys: The leftover reference rows' keys, in order.
+        right_keys: The leftover result rows' keys, by row.
+        remaining_actual: The leftover result rows, the set ``_unmatched_cell_matches``
+            iterates: its order breaks the ties, so it is iterated the same way.
+        width: The number of mapped columns.
+        comparisons: What comparing the rows pair by pair costs.
+
+    Returns:
+        The equal cells of the greedily paired rows (each reference row takes the first
+        remaining result row with the most equal cells); beyond the budget, each column's
+        rows paired as ``_approximate_cell_matches`` does, the evaluation marked approximate.
+    """
+    if comparisons > _KEYED_COMPARISON_BUDGET:
+        _approximated.set(True)
+        return _approximate_cell_matches(left_keys, right_keys, width)
+    matching_cells = 0
+    for key in left_keys:
+        if not remaining_actual:
+            break
+        best_actual, best_score = -1, -1
+        for actual_index in remaining_actual:
+            score = sum(a == b for a, b in zip(key, right_keys[actual_index], strict=True))
+            if score > best_score:
+                best_actual, best_score = actual_index, score
+                if score == width:
+                    break
+        matching_cells += best_score
+        remaining_actual.remove(best_actual)
+    return matching_cells
+
+
 def _unmatched_cell_matches(
     reference_rows: Sequence[Mapping[str, Any]],
     actual_rows: Sequence[Mapping[str, Any]],
@@ -750,12 +1117,32 @@ def _unmatched_cell_matches(
         matched_pairs: The rows already paired on every column.
 
     Returns:
-        The number of equal cells between the greedily paired leftover rows.
+        The number of equal cells between the greedily paired leftover rows; beyond
+        ``_KEYED_COMPARISON_BUDGET``, the equal cells of each column counted as multisets
+        (the evaluation then says ``approximate_matching``).
     """
     matching_cells = 0
     matched_expected = {expected for expected, _actual in matched_pairs}
     matched_actual = {actual for _expected, actual in matched_pairs}
     remaining_actual = set(range(len(actual_rows))) - matched_actual
+    left = [index for index in range(len(reference_rows)) if index not in matched_expected]
+    if not columns or not left or not remaining_actual:
+        return 0
+    width = len(columns)
+    comparisons = len(left) * len(remaining_actual) * width
+    right = sorted(remaining_actual)
+    keys = _row_keys(
+        _strict_key_columns(
+            [reference_rows[index] for index in left],
+            [actual_rows[index] for index in right],
+            columns,
+            tolerances,
+        ),
+        comparisons,
+    )
+    if keys is not None:
+        right_keys = dict(zip(right, keys[1], strict=True))
+        return _keyed_cell_matches(keys[0], right_keys, remaining_actual, width, comparisons)
     for expected_index, expected_row in enumerate(reference_rows):
         if expected_index in matched_expected or not remaining_actual:
             continue

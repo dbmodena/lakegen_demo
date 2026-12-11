@@ -28,6 +28,17 @@ class RetrievalMode(StrEnum):
     # RRF of the duckdb_agentic ranking and the semantic one. The Solr ``hybrid``
     # (BM25 + KNN) is a separate mode and is left as it is.
     HYBRID_DUCKDB_SEMANTIC = "hybrid_duckdb_semantic"
+    # The agent writes one grep command; the lake's Parquet files are searched
+    # as text files (lakegen.retrieval.grep).
+    GREP = "grep"
+    # The same, over the catalogue: one line per table, what its publisher wrote
+    # about it (title, description, tags, publisher).
+    GREP_CATALOGUE = "grep_catalogue"
+    # The same, over both: each table's catalogue entry is one more line of its file.
+    GREP_COMBINED = "grep_combined"
+    # Two commands: one over the catalogue picks the tables, one over their files
+    # ranks them; the whole lake fills the ranking when the catalogue finds too few.
+    GREP_TWO_STEP = "grep_two_step"
 
     @property
     def label(self) -> str:
@@ -50,7 +61,7 @@ class RetrievalMode(StrEnum):
         """True for the modes a configured second-stage reranker reorders.
 
         Cohere reranking was measured on keyword, semantic, hybrid and
-        hybrid (duckdb + semantic) (experiments/rerank_lab). ``duckdb_agentic``
+        hybrid (duckdb + semantic) (legacy/experiments/rerank_lab). ``duckdb_agentic``
         alone is not reranked, and the Pneuma modes rank with their own LLM
         judge.
         """
@@ -85,6 +96,29 @@ class RetrievalMode(StrEnum):
         return False
 
     @property
+    def writes_grep_command(self) -> bool:
+        """True when discovery writes a grep command instead of keywords.
+
+        The command travels as the one keyword of the round (``grep_two_step``:
+        its two commands, catalogue first), and the retriever runs it over the
+        lake's files, its catalogue, or both.
+        """
+        return self.grep_source is not None
+
+    @property
+    def grep_source(self) -> str | None:
+        """What a grep mode searches: ``tables``, ``catalogue``, ``combined`` or ``two_step``.
+
+        None for the other modes.
+        """
+        return {
+            RetrievalMode.GREP: "tables",
+            RetrievalMode.GREP_CATALOGUE: "catalogue",
+            RetrievalMode.GREP_COMBINED: "combined",
+            RetrievalMode.GREP_TWO_STEP: "two_step",
+        }.get(self)
+
+    @property
     def verbatim_entities(self) -> bool:
         """True when discovery must list entities exactly as the question names them.
 
@@ -117,6 +151,8 @@ class RetrievalMode(StrEnum):
             self in (RetrievalMode.DUCKDB_AGENTIC, RetrievalMode.HYBRID_DUCKDB_SEMANTIC)
             # Plain pneuma stays service-only; only the Seeker scans cells.
             or self is RetrievalMode.PNEUMA_SEEKER
+            # Every grep mode names the lake's files, the catalogue-only one included.
+            or self.writes_grep_command
         )
 
 
@@ -201,6 +237,12 @@ class RetrievalConfig:
             cast to text, within the duckdb_max_columns_per_file /
             duckdb_max_scan_rows_per_file bounds. 0 (the default) scans nothing and leaves
             ``pneuma`` exactly as it was.
+        pneuma_documents: Pneuma's k, the documents it is asked for (it holds several per
+            table, so k documents give fewer than k tables); the first ``top_k`` distinct
+            tables are kept. None asks for as many documents as tables are wanted.
+        pneuma_pool_multiplier: Pneuma's n: its BM25 and vector branches each return
+            k x n documents, all of which its judge reranks. None uses
+            ``candidate_multiplier``.
         duckdb_max_files: duckdb_agentic: files scanned.
         duckdb_max_columns_per_file: duckdb_agentic: columns scanned per file.
         duckdb_sample_rows: duckdb_agentic: sample rows per file.
@@ -259,6 +301,8 @@ class RetrievalConfig:
     pneuma_column_name_weight: float = 2.0
     pneuma_cell_weight: float = 1.0
     pneuma_value_scan_weight: float = 0.0
+    pneuma_documents: int | None = None
+    pneuma_pool_multiplier: int | None = None
     duckdb_max_files: int = 250
     duckdb_max_columns_per_file: int = 40
     duckdb_sample_rows: int = 3
@@ -308,20 +352,20 @@ class RetrievalConfig:
             ValueError: A value is out of its range, or the three Pneuma-Seeker weights
                 are all zero.
         """
-        if self.top_k <= 0:
-            raise ValueError("top_k must be greater than zero")
-        if not 0.0 <= self.alpha <= 1.0:
-            raise ValueError("alpha must be between 0 and 1")
-        if self.candidate_multiplier <= 0:
-            raise ValueError("candidate_multiplier must be greater than zero")
-        if self.rrf_k <= 0:
-            raise ValueError("rrf_k must be greater than zero")
-        if self.pneuma_timeout_seconds <= 0:
-            raise ValueError("pneuma_timeout_seconds must be greater than zero")
-        if not 0.0 <= self.pneuma_content_weight <= 1.0:
-            raise ValueError("pneuma_content_weight must be between 0 and 1")
-        if not 0.0 <= self.pneuma_value_scan_weight <= 1.0:
-            raise ValueError("pneuma_value_scan_weight must be between 0 and 1")
+        positive = (
+            "top_k",
+            "candidate_multiplier",
+            "rrf_k",
+            "pneuma_timeout_seconds",
+            "pneuma_documents",
+            "pneuma_pool_multiplier",
+        )
+        for name in positive:
+            if getattr(self, name) is not None and getattr(self, name) <= 0:
+                raise ValueError(f"{name} must be greater than zero")
+        for name in ("alpha", "pneuma_content_weight", "pneuma_value_scan_weight"):
+            if not 0.0 <= getattr(self, name) <= 1.0:
+                raise ValueError(f"{name} must be between 0 and 1")
         pneuma_weights = (
             "pneuma_table_name_weight",
             "pneuma_column_name_weight",

@@ -40,12 +40,14 @@ class CodeAttemptEvaluator:
         reference_result: The benchmark's reference result.
         expected_description: The benchmark's description of the expected result.
         evaluation_contract: The benchmark's evaluation contract, if any.
+        reference_alternatives: The other answers the benchmark accepts (tied rows).
     """
 
     expected_result_type: str
     reference_result: object
     expected_description: str = ""
     evaluation_contract: dict[str, Any] | None = None
+    reference_alternatives: tuple[Any, ...] = ()
 
     @property
     def enabled(self) -> bool:
@@ -122,6 +124,7 @@ class CodeAttemptEvaluator:
                     actual_result=structured_result,
                     expected_description=self.expected_description,
                     evaluation_contract=self.evaluation_contract,
+                    reference_alternatives=self.reference_alternatives,
                 )
             )
         else:
@@ -157,6 +160,7 @@ class CodeAttemptEvaluator:
                     actual_result=structured_result,
                     expected_description=self.expected_description,
                     evaluation_contract=self.evaluation_contract,
+                    reference_alternatives=self.reference_alternatives,
                 )
             )
         else:

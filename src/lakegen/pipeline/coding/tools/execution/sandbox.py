@@ -1,4 +1,9 @@
-"""Running the coder's code: the only place generated code executes, with its load-path and manifest checks."""
+"""Running the coder's code: the only place generated code executes, with its load-path and manifest checks.
+
+With ``LAKEGEN_MAX_TABLE_LOAD_GB`` set, a selected table whose whole read is estimated over the
+limit is never loaded: code that reads it through a literal path is refused before it runs, and
+the run's pandas readers refuse its path however the code built it (``_execute_code``).
+"""
 
 from __future__ import annotations
 
@@ -9,6 +14,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+from lakegen.config.settings import get_settings
 from lakegen.pipeline.coding.tools.execution.error_repair import classify_execution_error
 from lakegen.pipeline.coding.tools.quality.data_quality import snapshot_stamp_years
 from lakegen.pipeline.coding.tools.quality.revision_policy import (
@@ -16,7 +22,10 @@ from lakegen.pipeline.coding.tools.quality.revision_policy import (
     technical_repair_eligible,
 )
 from lakegen.pipeline.coding.tools.state import CoderLifecycle
-from lakegen.utils.table_io import table_load_command
+from lakegen.utils.table_io import TooLarge, table_load_command, too_large
+
+_READERS = {"read_csv", "read_parquet", "read_json", "read_pickle"}
+"""The dataframe readers whose literal path arguments the preflight checks."""
 
 
 class SandboxMixin:
@@ -40,18 +49,17 @@ class SandboxMixin:
     def _allowed_paths(self) -> dict[Path, str]:
         return {(self.csv_dir / table.strip()).resolve(): table.strip() for table in self.tables}
 
-    def _validate_load_paths(self, code: str) -> dict[str, Any] | None:
-        """Reject literal dataframe paths outside the selected table set."""
+    def _literal_loads(self, code: str) -> list[tuple[str, Path]] | None:
+        """The literal paths the code's readers load, as written and resolved; None: no parse."""
         try:
             tree = ast.parse(code)
         except SyntaxError:
             return None  # The existing preflight returns the richer syntax error.
-        allowed = self._allowed_paths()
-        invalid: list[str] = []
+        loads: list[tuple[str, Path]] = []
         for node in ast.walk(tree):
             if not isinstance(node, ast.Call) or not isinstance(node.func, ast.Attribute):
                 continue
-            if node.func.attr not in {"read_csv", "read_parquet", "read_json", "read_pickle"}:
+            if node.func.attr not in _READERS:
                 continue
             if (
                 not node.args
@@ -62,8 +70,16 @@ class SandboxMixin:
             supplied = Path(node.args[0].value).expanduser()
             if not supplied.is_absolute():
                 supplied = self.csv_dir / supplied
-            if supplied.resolve() not in allowed:
-                invalid.append(str(node.args[0].value))
+            loads.append((node.args[0].value, supplied.resolve()))
+        return loads
+
+    def _validate_load_paths(self, code: str) -> dict[str, Any] | None:
+        """Reject literal dataframe paths outside the selected table set."""
+        loads = self._literal_loads(code)
+        if loads is None:
+            return None
+        allowed = self._allowed_paths()
+        invalid = [written for written, resolved in loads if resolved not in allowed]
         if not invalid:
             return None
         return {
@@ -75,6 +91,53 @@ class SandboxMixin:
                 table_load_command(self.csv_dir / table.strip()) for table in self.tables
             ],
             "retryable": True,
+        }
+
+    def _too_large_tables(self) -> dict[str, TooLarge]:
+        """The selected tables too large to read whole, by table; none without a load limit."""
+        limit_gb = get_settings().max_table_load_gb
+        if limit_gb is None:
+            return {}
+        refusals = {
+            table.strip(): too_large(self.csv_dir / table.strip(), limit_gb, name=table.strip())
+            for table in self.tables
+        }
+        return {table: refusal for table, refusal in refusals.items() if refusal is not None}
+
+    def _validate_load_sizes(self, code: str) -> dict[str, Any] | None:
+        """Refuse code whose literal paths load a selected table too large to read whole."""
+        refusals = self._too_large_tables()
+        loads = self._literal_loads(code) if refusals else None
+        if not loads:
+            return None
+        allowed = self._allowed_paths()
+        loaded = {allowed[resolved] for _written, resolved in loads if resolved in allowed}
+        refused = [refusals[table] for table in refusals if table in loaded]
+        if not refused:
+            return None
+        return {
+            "stage": "preflight",
+            "category": "table_too_large",
+            "message": " ".join(refusal.message for refusal in refused),
+            "too_large_tables": [refusal.name for refusal in refused],
+            "allowed_load_commands": [
+                table_load_command(self.csv_dir / table.strip())
+                for table in self.tables
+                if table.strip() not in refusals
+            ],
+            "retryable": True,
+        }
+
+    def _refused_loads(self) -> dict[str, Any]:
+        """The arguments that make ``execute_code``'s readers refuse the tables too large to load."""
+        refusals = self._too_large_tables()
+        if not refusals:
+            return {}
+        return {
+            "refused_loads": {
+                str((self.csv_dir / table).resolve()): refusal.message
+                for table, refusal in refusals.items()
+            }
         }
 
     def run_code(self, code: str) -> str:
@@ -177,6 +240,9 @@ class SandboxMixin:
         path_error = self._validate_load_paths(code)
         if path_error:
             return "", self._not_consumed(path_error)
+        size_error = self._validate_load_sizes(code)
+        if size_error:
+            return "", self._not_consumed(size_error)
         edition_filter_error = self._validate_dataset_edition_filter(code)
         if edition_filter_error:
             return "", self._not_consumed(edition_filter_error)
@@ -220,13 +286,14 @@ class SandboxMixin:
 
     def _execute_with_repair(self, resolved: str) -> tuple[str | None, str | None, str]:
         """One execution; a renamed column that the code can be patched for is retried once."""
-        raw_result, error, clean_code = self.execute_code(resolved, run_dir=self.run_dir)
+        guards = self._refused_loads()
+        raw_result, error, clean_code = self.execute_code(resolved, run_dir=self.run_dir, **guards)
         self.state.clean_code = clean_code
         if error is not None:
             patched = self._auto_repair_renamed_column(clean_code, error)
             if patched is not None:
                 retry_result, retry_error, retry_code = self.execute_code(
-                    patched, run_dir=self.run_dir
+                    patched, run_dir=self.run_dir, **guards
                 )
                 if retry_error is None:
                     raw_result, error, clean_code = retry_result, None, retry_code

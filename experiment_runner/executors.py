@@ -1,6 +1,6 @@
 """Where a cell runs: a LakeGen API over HTTP, or this process.
 
-``ApiExecutor`` submits a cell the way experiments/portal_grid/run_grid.py
+``ApiExecutor`` submits a cell the way legacy/experiments/portal_grid/run_grid.py
 did: the resolved configuration inline, the cases in the body, and the lake,
 retrieval mode and experiment id as query parameters, which the API applies as
 explicit overrides. ``LocalExecutor`` hands the same payload to the API

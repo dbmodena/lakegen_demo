@@ -8,11 +8,11 @@ from typing import Any
 logger = logging.getLogger(__name__)
 
 _MESSAGES: dict[str, str] = {
-    "app.title": "# LakeGen - Data Assistant",
-    "app.intro": "Ask a natural-language question about the selected Open Data portal.",
-    "app.settings_updated": "Settings updated: `{model_name}` on `{solr_core}` (Agent Mode: `{agent_mode}`).",
+    "app.settings_updated": "Settings saved: {model} · {retriever} retriever · {agent_mode} agent.",
+    "app.settings_failed": "Settings not applied: {error}",
     "settings.model": "Model",
-    "settings.solr_core": "Open Data Lake",
+    "settings.retriever": "Table retriever",
+    "settings.unified_agent": "Use Unified Agent (Phase 1 & 2)",
     "hint.skip_suffix": "Reply with `skip` for no hint.",
     "phase1.keyword_stream": "Keyword stream",
     "phase1.model_reasoning": "Model reasoning",
@@ -27,23 +27,36 @@ _MESSAGES: dict[str, str] = {
     "phase2.step": "Phase 2 - Table Selection",
     "phase2.keywords_rejected": "Keywords rejected: {reason}",
     "phase2.architect_rejected": (
-        "The Data Architect rejected the generated keywords.\n\nFeedback: {feedback}"
+        "The Data Architect rejected the generated keywords: {feedback}\n\n"
+        "Generating new keywords from this feedback…"
     ),
-    "phase2.generate_keywords": "Generate new keywords",
-    "phase2.review_tables": "Review selected tables:\n\n{tables}",
+    "phase2.review_tables": "Review selected tables:\n\n{tables}\n\n**Reasoning:** {reasoning}",
     "phase2.approve": "Approve and run code",
     "phase2.recalculate": "Recalculate tables",
     "phase2.change_hint": "What should the Data Architect change?",
+    "phase2.unified_change_hint": (
+        "What should the agent change? (e.g., use different keywords, or look for different tables)"
+    ),
+    "phase2.architect_feedback_kept": (
+        "The architect's own feedback from this round is passed on automatically; "
+        "add anything else it should know."
+    ),
     "phase3.step": "Phase 3 - Code Generation & Execution",
-    "phase3.code_stream": "Generated code",
-    "phase3.model_reasoning": "Model reasoning",
+    "phase3.code_stream": "coder",
+    "phase3.model_reasoning": "reasoning",
     "phase3.success": "Script executed successfully.",
+    "phase3.output_cut": "… (cut here; {file} holds the whole output)",
     "phase4.step": "Phase 4 - Synthesis",
-    "result.final": "Final Result",
-    "workflow.cancelled": "Workflow cancelled before execution.",
+    "result.no_answer": "_No answer was produced._",
+    "result.files": "Files",
+    "tokens.keywords": "keywords",
+    "tokens.discovery": "discovery",
+    "tokens.selection": "selection",
+    "tokens.code": "code",
+    "tokens.answer": "answer",
     "workflow.empty_question": "Ask a data question to start a LakeGen run.",
     "workflow.locked": (
-        "Another LakeGen workflow is running. I will start this one as soon as it finishes."
+        "Another LakeGen run is in progress. Ask again once it has finished, or press Stop."
     ),
     "workflow.tables_rejected": (
         "The Code Generator rejected the selected tables.\n\nFeedback: {feedback}"
@@ -53,11 +66,10 @@ _MESSAGES: dict[str, str] = {
     "summary.none": "_none_",
     "summary.no_keywords": "_No keywords confirmed._",
     "summary.confirmed_keywords": "Confirmed keywords",
+    "summary.keywords_used": "Keywords used",
     "summary.approval_hint": "Approval hint",
     "summary.total_tokens": "Total tokens",
     "summary.attempt": "Attempt",
-    "summary.error": "Error",
-    "summary.feedback": "Feedback",
     "summary.generation_attempts": "Generation attempts",
     "summary.tokens": "tokens",
     "summary.keywords": "keywords",
@@ -75,9 +87,6 @@ _MESSAGES: dict[str, str] = {
     "summary.activity_log": "Activity log",
     "summary.no_activity_log": "_No activity log captured._",
     "summary.metadata": "Metadata",
-    "summary.code_attempts": "Code generation and execution attempts",
-    "summary.no_code_attempts": "_No code generation or execution attempts captured._",
-    "summary.synthesized_answer": "Synthesized answer",
     "status.generated": "generated",
     "status.rejected_tables": "rejected tables",
     "status.success": "success",

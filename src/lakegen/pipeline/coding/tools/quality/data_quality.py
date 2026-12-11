@@ -163,10 +163,12 @@ def snapshot_stamp_years(path, *, sample_rows: int = 500) -> set[str]:
         sample_rows: How many rows to sample for constant columns.
 
     Returns:
-        The years in those columns' value; empty when there is none or the
-        file cannot be read.
+        The years in those columns' value; empty when there is none, the
+        file cannot be read, or it is too large to read those columns whole
+        (``LAKEGEN_MAX_TABLE_LOAD_GB``).
     """
-    from lakegen.utils.table_io import read_table
+    from lakegen.config.settings import get_settings
+    from lakegen.utils.table_io import iter_table_chunks, read_table, stream_in_process, too_large
 
     try:
         sample = read_table(path, nrows=sample_rows)
@@ -179,13 +181,36 @@ def snapshot_stamp_years(path, *, sample_rows: int = 500) -> set[str]:
         ]
         if not constant:
             return set()
-        full = read_table(path, columns=constant)
+        if too_large(path, get_settings().max_table_load_gb) is not None:
+            logger.info("No snapshot years read from %s: too large to read whole", path)
+            return set()
+        if stream_in_process(path, get_settings().max_inprocess_load_gb):
+            # Constant over the whole file: no null and one value, chunk after chunk.
+            first = {}
+            still = set(constant)
+            for chunk in iter_table_chunks(path, columns=constant):
+                for column in list(still):
+                    values = chunk[column]
+                    if values.isna().any() or values.nunique() != 1:
+                        still.discard(column)
+                        continue
+                    value = values.iloc[0]
+                    if first.setdefault(column, value) != value:
+                        still.discard(column)
+            constant_values = {
+                column: first[column] for column in constant if column in still and column in first
+            }
+        else:
+            full = read_table(path, columns=constant)
+            constant_values = {
+                column: full[column].iloc[0]
+                for column in full.columns
+                if full[column].notna().all() and full[column].nunique() == 1
+            }
     except Exception:
         logger.debug("No snapshot years read from %s", path, exc_info=True)
         return set()
     years: set[str] = set()
-    for column in full.columns:
-        values = full[column]
-        if values.notna().all() and values.nunique() == 1:
-            years.update(pd.Series([str(values.iloc[0])]).str.findall(r"(?:19|20)\d{2}").iloc[0])
+    for value in constant_values.values():
+        years.update(pd.Series([str(value)]).str.findall(r"(?:19|20)\d{2}").iloc[0])
     return years

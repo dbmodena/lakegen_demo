@@ -387,6 +387,19 @@ the effective value. Config files are loaded only when supplied.
   `rrf` and the Cohere reranker, the configuration measured in
   `experiments/rerank_lab` (100 UK questions: Recall@10 0.869, Hit@1 0.55,
   against 0.822 and 0.49 unreranked).
+- `grep`: the agent writes one `grep` command instead of keywords, and
+  `lakegen.retrieval.grep` runs it over the lake's Parquet files as GNU grep
+  would over text files: a row is a line, the column names are line 1, a
+  pattern is tested against one cell (text or integer) at a time. Options
+  `-i -w -x -F -E -P -e -v -c -l -L -o -n -H -h -m -r --include --exclude`
+  and grep's basic/extended regex dialects are read; pipes, context lines and
+  pattern files are refused, and the writer is told why. No index: column
+  chunks whose raw pages lack the pattern's required literals are never
+  decoded, and the regex runs once per distinct value. Tables are ranked by
+  the alternatives of the command they hold, rarer ones weighing more. It
+  needs the local Parquet directory; `config/presets/retrieval/grep.yaml`
+  selects it and `scan_workers` sizes it. Wired for the divided pipeline's
+  writer only; its ranking and prompt are not evaluated yet.
 
 `keyword`, `semantic`, `hybrid` and `hybrid_duckdb_semantic` results then go
 through a second-stage reranker (`rerank_model`, default `cohere.rerank-v4.0-fast` on OCI): it

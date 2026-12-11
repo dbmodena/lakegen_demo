@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any
 
 import chainlit as cl
 from chainlit.utils import utc_now
@@ -11,20 +13,54 @@ from chainlit.utils import utc_now
 from lakegen.datastructures.types import ToolCall
 
 
-class StepStreamBridge:
-    """Carries a worker thread's output into a step: text is streamed into it, a tool call becomes a step under it.
+@dataclass(frozen=True)
+class LiveText:
+    """The whole text so far of one live block, as a ``LivePlaceholder`` was last handed it."""
 
-    Both go through one queue, so the steps appear in the order the calls were made, among the streamed text.
+    title: str
+    text: str
+
+
+class LivePlaceholder:
+    """What a phase streams its text into (``stream_placeholder``, ``reasoning_placeholder``).
+
+    Each ``markdown`` call hands the whole text so far. The bridge streams it
+    into a step of its own, named ``title``, so that two texts streaming at
+    once (the model's reasoning and its answer) never interleave.
 
     Args:
-        step: The step the text streams into and the tool calls nest under.
+        emit: Where the text goes (``StepStreamBridge.emit``).
+        title: The name of the step the text streams into.
+    """
+
+    def __init__(self, emit: Callable[[Any], None], title: str) -> None:
+        self._emit = emit
+        self._title = title
+
+    def markdown(self, text: str) -> None:
+        """Show ``text``, the whole text so far, in place of what was shown before."""
+        self._emit(LiveText(self._title, text))
+
+
+class StepStreamBridge:
+    """Carries a worker thread's output into a step.
+
+    Plain text is streamed into the step itself; a tool call becomes a
+    collapsed step under it; a ``LiveText`` streams into a step of its own
+    under it, one per title, open while it streams and collapsed once the
+    bridge closes. Everything goes through one queue, in the order it was
+    emitted. Chainlit shows a step's sub-steps above its own text.
+
+    Args:
+        step: The step the text streams into and the sub-steps nest under.
     """
 
     def __init__(self, step: cl.Step) -> None:
         self._step = step
         self._loop = asyncio.get_running_loop()
-        self._queue: asyncio.Queue[str | ToolCall | None] = asyncio.Queue()
+        self._queue: asyncio.Queue[str | ToolCall | LiveText | None] = asyncio.Queue()
         self._task: asyncio.Task[None] | None = None
+        self._live: dict[str, tuple[cl.Step, str]] = {}
 
     async def __aenter__(self) -> StepStreamBridge:
         self._task = asyncio.create_task(self._drain())
@@ -34,9 +70,13 @@ class StepStreamBridge:
         self.emit(None)
         if self._task is not None:
             await self._task
+        for step, _shown in self._live.values():
+            step.end = utc_now()
+            await step.update()
+        self._live.clear()
 
-    def emit(self, delta: str | ToolCall | None) -> None:
-        """Queue text or a tool call from any thread; ``None`` ends the stream."""
+    def emit(self, delta: str | ToolCall | LiveText | None) -> None:
+        """Queue text, a tool call or a live text from any thread; ``None`` ends the stream."""
         self._loop.call_soon_threadsafe(self._queue.put_nowait, delta)
 
     async def _drain(self) -> None:
@@ -46,6 +86,8 @@ class StepStreamBridge:
                 return
             if isinstance(delta, ToolCall):
                 await self._tool_step(delta)
+            elif isinstance(delta, LiveText):
+                await self._live_text(delta)
             elif delta:
                 await self._step.stream_token(delta)
 
@@ -57,35 +99,27 @@ class StepStreamBridge:
         step.is_error = call.failed
         await step.send()
 
-
-class CumulativeMarkdownEmitter:
-    """A stream placeholder that is handed the whole text so far and emits only what is new.
-
-    The first call emits a bold header with the title. A text that extends the
-    previous one emits the added part; any other text starts a new paragraph.
-
-    Args:
-        emit: Where the text goes, such as ``StepStreamBridge.emit``.
-        title: The header shown above the text.
-    """
-
-    def __init__(self, emit: Callable[[str | None], None], title: str) -> None:
-        self._emit = emit
-        self._title = title
-        self._current = ""
-        self._header_sent = False
-
-    def markdown(self, text: str) -> None:
-        """Emit the part of ``text`` not emitted yet, after the header on the first call."""
-        if not self._header_sent:
-            self._emit(f"\n\n**{self._title}**\n")
-            self._header_sent = True
-
-        if text == self._current:
+    async def _live_text(self, live: LiveText) -> None:
+        """Stream what is new in the text into its step, opened on its first visible text."""
+        step, shown = self._live.get(live.title, (None, ""))
+        if live.text == shown:
             return
-        if text.startswith(self._current):
-            delta = text[len(self._current) :]
+        if step is None:
+            if not live.text.strip():
+                return
+            step = cl.Step(
+                name=live.title,
+                type="llm",
+                parent_id=self._step.id,
+                default_open=True,
+                auto_collapse=True,
+                show_input=False,
+            )
+            step.start = utc_now()
+            await step.send()
+        if live.text.startswith(shown):
+            await step.stream_token(live.text[len(shown) :])
         else:
-            delta = f"\n\n{text}"
-        self._current = text
-        self._emit(delta)
+            # The text was rewritten (a thinking block split off): replace it.
+            await step.stream_token(live.text, is_sequence=True)
+        self._live[live.title] = (step, live.text)

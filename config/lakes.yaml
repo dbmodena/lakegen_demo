@@ -14,6 +14,11 @@
 # second title are, who the publisher is), read into the table selector's
 # read-only block; a lake without one gets the generic sentence only.
 
+# orqa_metadata: OrQA's normalized metadata of a portal lake (2026-11-30, OrQA
+# experiments/metadata_columns/PLAN.md): the DuckDB retriever's catalogue reads it
+# instead of the raw crawl files, which it could not parse for ODS (Paris,
+# Bologna) and which carry no columns for CKAN (UK, Valencia). Lakes without it
+# (the benchmark lakes) keep the raw-file catalogue.
 defaults:
   dataset_roots: [datasets]              # searched in this order under data/<lake>/
   table_dirs: [parquets, parquet, csv]   # the first one holding table files wins
@@ -23,30 +28,35 @@ defaults:
 
 lakes:
   nyc:
+    orqa_metadata: /data/bilel/orqa/data/nyc/metadata/normalized_metadata.json
     title: New York City Open Data portal
     starters: benchmark/100q_nyc.json
     pneuma_url: http://localhost:8774
     catalogue: |-
       Each candidate is one dataset of NYC Open Data (Socrata). The title is the dataset's title; the publisher is the city agency that owns it, and the datasets of one agency share vocabulary. A dataset may exist as a table and as a map of the same data.
   valencia:
+    orqa_metadata: /data/bilel/orqa/data/valencia/metadata/normalized_metadata.json
     title: Valencia Open Data portal
     starters: benchmark/100q_valencia.json
     pneuma_url: http://localhost:8771
     catalogue: |-
       Each candidate is one file (resource) of a dataset of the Valencia portal (CKAN). The title is the dataset's title in Spanish; "also titled" is the file's own name: the same title in Valencian, or a code or label naming what the file holds (a sensor, a period, a language version). The files of one dataset share the part of the file name before "___". The publisher is the body that publishes the dataset, almost always Ajuntament de València.
   bologna:
+    orqa_metadata: /data/bilel/orqa/data/bologna/metadata/normalized_metadata.json
     title: Bologna Open Data portal
     starters: benchmark/100q_bologna.json
     pneuma_url: http://localhost:8773
     catalogue: |-
       Each candidate is one dataset of the Bologna portal (OpenDataSoft). The title is the dataset's title in Italian and names the subject, often with its year or period. The publisher, when given, is the municipality area that produced the data.
   paris:
+    orqa_metadata: /data/bilel/orqa/data/paris/metadata/normalized_metadata.json
     title: Paris Open Data portal
     starters: benchmark/100q_paris.json
     pneuma_url: http://localhost:8772
     catalogue: |-
       Each candidate is one dataset of the Paris portal (OpenDataSoft). The title is the dataset's title, often short; the description carries the detail. The publisher is the city directorate that publishes it; the responsible entity, when given, is the body behind the data (a company, an institution).
   uk:
+    orqa_metadata: /data/bilel/orqa/data/uk/metadata/normalized_metadata.json
     title: UK Open Data portal
     starters: benchmark/100q_uk.json
     pneuma_url: http://localhost:8767

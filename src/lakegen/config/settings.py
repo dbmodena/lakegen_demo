@@ -87,6 +87,20 @@ def optional_int(raw: str, default: Any, name: str = "") -> int | None:
     return int(value) if value else None
 
 
+def optional_positive_number(raw: str, default: Any, name: str = "") -> float | None:
+    """A positive number, or None when blank: no limit; anything else raises, naming the variable."""
+    value = raw.strip()
+    if not value:
+        return None
+    try:
+        parsed = float(value)
+    except ValueError:
+        raise ValueError(f"{name} must be a number of GB, got {raw!r}") from None
+    if not parsed > 0:
+        raise ValueError(f"{name} must be positive, got {raw!r}")
+    return parsed
+
+
 def positive_int_or_default(raw: str, default: Any, name: str = "") -> int:
     """A positive integer; anything else keeps the default with a warning."""
     try:
@@ -442,6 +456,28 @@ VARIABLES: tuple[EnvVar, ...] = (
         "switches",
         "Adds the experimental table-count check to the unified architect's prompt (1).",
     ),
+    EnvVar(
+        "LAKEGEN_MAX_TABLE_LOAD_GB",
+        None,
+        optional_positive_number,
+        "switches",
+        "A table whose whole read is estimated to take more memory than this many GB (2^30 "
+        "bytes) is never read whole: the coder is told so, its code that loads the table is "
+        "refused, and the coder's full-file profiles skip the table. Unset or blank: no limit; "
+        "anything but a positive number raises.",
+        "every coder turn and code run",
+    ),
+    EnvVar(
+        "LAKEGEN_MAX_INPROCESS_LOAD_GB",
+        None,
+        optional_positive_number,
+        "switches",
+        "The coder's full-file profiles (temporal value profile, snapshot years) read the "
+        "columns they need inside the API process; for a table whose whole read is estimated "
+        "above this many GB (2^30 bytes) they stream the file in chunks instead, with the same "
+        "result and bounded memory. Unset or blank: whole reads, as before.",
+        "every coder turn",
+    ),
     # retrieval: the defaults of RetrievalConfig.from_env
     _retrieval("LAKEGEN_RETRIEVAL_MODE", "mode", "keyword", text, "Retrieval mode."),
     _retrieval("LAKEGEN_RETRIEVAL_TOP_K", "top_k", 20, integer, "Ranked pool size."),
@@ -577,6 +613,20 @@ VARIABLES: tuple[EnvVar, ...] = (
         0.0,
         number,
         "Plain pneuma: weight of a value scan of the returned tables; 0 scans nothing.",
+    ),
+    _retrieval(
+        "LAKEGEN_PNEUMA_DOCUMENTS",
+        "pneuma_documents",
+        None,
+        optional_int,
+        "Pneuma's k, the documents asked for; blank asks for top_k.",
+    ),
+    _retrieval(
+        "LAKEGEN_PNEUMA_POOL_MULTIPLIER",
+        "pneuma_pool_multiplier",
+        None,
+        optional_int,
+        "Pneuma's n, each branch's pool as a multiple of k; blank uses candidate_multiplier.",
     ),
     _retrieval(
         "LAKEGEN_DUCKDB_MAX_FILES",
@@ -820,6 +870,8 @@ class Settings:
         split_share: LAKEGEN_SPLIT_SHARE.
         dashboard_token: LAKEGEN_DASHBOARD_TOKEN.
         selection_cardinality_experiment: LAKEGEN_SELECTION_CARDINALITY_EXPERIMENT.
+        max_table_load_gb: LAKEGEN_MAX_TABLE_LOAD_GB.
+        max_inprocess_load_gb: LAKEGEN_MAX_INPROCESS_LOAD_GB.
     """
 
     state_dir: str | None
@@ -851,6 +903,8 @@ class Settings:
     split_share: float
     dashboard_token: str
     selection_cardinality_experiment: bool
+    max_table_load_gb: float | None
+    max_inprocess_load_gb: float | None = None
 
     def solr_core(self, lake: str) -> str:
         """The Solr core that serves a lake: its override, else its own name."""
@@ -889,6 +943,8 @@ def get_settings() -> Settings:
         split_share=read("LAKEGEN_SPLIT_SHARE"),
         dashboard_token=read("LAKEGEN_DASHBOARD_TOKEN"),
         selection_cardinality_experiment=read("LAKEGEN_SELECTION_CARDINALITY_EXPERIMENT"),
+        max_table_load_gb=read("LAKEGEN_MAX_TABLE_LOAD_GB"),
+        max_inprocess_load_gb=read("LAKEGEN_MAX_INPROCESS_LOAD_GB"),
     )
 
 

@@ -22,7 +22,11 @@ from lakegen.retrieval.registry import (
 def test_every_mode_is_registered_and_an_unknown_one_names_the_known():
     assert set(registered_modes()) == set(RetrievalMode)
     with pytest.raises(
-        ValueError, match="unsupported retrieval mode: nope; registered: duckdb_agentic, hybrid"
+        ValueError,
+        match=(
+            "unsupported retrieval mode: nope; registered: duckdb_agentic, grep, "
+            "grep_catalogue, grep_combined, grep_two_step, hybrid"
+        ),
     ):
         build("nope", Branches(config=RetrievalConfig(), keyword=None))
 

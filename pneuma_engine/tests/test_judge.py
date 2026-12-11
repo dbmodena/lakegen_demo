@@ -4,6 +4,10 @@ import time
 import pytest
 
 from pneuma_engine.judge import (
+    JUDGE_EMPTY_RETRIES,
+    JUDGE_RETRY_TEMPERATURE,
+    NO_VERDICT_REASON,
+    EmptyResponseError,
     JudgeError,
     RelevanceJudgment,
     StructuredRelevanceJudge,
@@ -110,3 +114,50 @@ def test_structured_relevance_prompt_changes_only_the_answer_instruction():
         "Is the table relevant to answer the question? "
         "Answer with the JSON verdict described in the system message."
     )
+
+
+class RaisingTransport(ScriptedTransport):
+    """A scripted transport whose exception entries are raised instead of returned."""
+
+    def __call__(self, messages, **params):
+        response = super().__call__(messages, **params)
+        if isinstance(response, Exception):
+            raise response
+        return response
+
+
+VERDICT = '{"relevant": true, "reason": "It lists the district counts."}'
+
+
+def test_all_empty_answers_get_sampled_retries_then_count_as_not_relevant():
+    transport = RaisingTransport("", EmptyResponseError("empty"), "  ", "", "", "")
+
+    verdict = StructuredRelevanceJudge(transport, retry_delay=0).judge("Is it relevant?")
+
+    assert verdict == RelevanceJudgment(relevant=False, reason=NO_VERDICT_REASON)
+    sampled = transport.requests[3:]
+    assert [r["temperature"] for r in sampled] == [JUDGE_RETRY_TEMPERATURE] * JUDGE_EMPTY_RETRIES
+    assert [r["seed"] for r in sampled] == [43, 44, 45]
+    assert all(r["messages"][1]["content"] == "Is it relevant?" for r in sampled)
+
+
+def test_a_sampled_retry_can_still_give_the_verdict():
+    transport = RaisingTransport("", "", "", "", VERDICT)
+
+    verdict = StructuredRelevanceJudge(transport, retry_delay=0).judge("Is it relevant?")
+
+    assert verdict.relevant is True and len(transport.requests) == 5
+
+
+def test_a_failing_request_still_fails_the_query():
+    transport = RaisingTransport("", ConnectionError("down"), "")
+
+    with pytest.raises(JudgeError, match="no valid verdict after 3 attempt"):
+        StructuredRelevanceJudge(transport, retry_delay=0).judge("Is it relevant?")
+
+
+def test_an_outage_during_the_sampled_retries_fails_the_query():
+    transport = RaisingTransport("", "", "", ConnectionError("down"))
+
+    with pytest.raises(JudgeError, match="sampled retry 1 failed"):
+        StructuredRelevanceJudge(transport, retry_delay=0).judge("Is it relevant?")

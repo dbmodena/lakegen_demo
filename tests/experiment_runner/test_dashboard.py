@@ -18,7 +18,7 @@ JOBS = ROOT / "tests" / "golden" / "fixtures" / "jobs" / "sample"
 
 def _store(tmp_path: Path) -> RunStore:
     store = RunStore(tmp_path / "runs")
-    spec = ExperimentSpec.load(ROOT / "experiments" / "specs" / "bench_grid.yaml")
+    spec = ExperimentSpec.load(ROOT / "tests" / "golden" / "fixtures" / "specs" / "bench_grid.yaml")
     spec = spec.model_copy(
         update={"execution": spec.execution.model_copy(update={"job_dir": str(JOBS)})}
     )

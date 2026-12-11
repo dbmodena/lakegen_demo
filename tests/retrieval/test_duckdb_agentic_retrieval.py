@@ -369,3 +369,53 @@ def test_preliminary_catalog_order_is_deterministic(tmp_path):
     first = [entry.path.name for entry in retriever._catalog(["missing"])]
     second = [entry.path.name for entry in retriever._catalog(["missing"])]
     assert first == second == ["a.parquet", "b.parquet", "c.parquet"]
+
+
+def test_orqa_normalized_metadata_catalogue(tmp_path):
+    """OrQA's flat records are keyed by both file-stem forms and keep the table's columns."""
+    import json
+
+    from lakegen.retrieval.modes.duckdb_agentic import _load_normalized_metadata
+
+    path = tmp_path / "normalized_metadata.json"
+    path.write_text(
+        json.dumps(
+            [
+                {
+                    "dataset_id": "pkg",
+                    "resource_id": "res",
+                    "title": "Dataset title",
+                    "resource_name": "File name",
+                    "description": "About it.",
+                    "resource_description": "This file.",
+                    "publisher": "City",
+                    "tags": ["budget", ""],
+                    "columns": [
+                        {"name": "City ", "description": "Where"},
+                        {"name": "", "description": None},
+                        {"name": "Total", "description": " "},
+                    ],
+                },
+                {
+                    "dataset_id": "ods-id",
+                    "resource_id": "ods-id",
+                    "title": "ODS title",
+                    "resource_name": None,
+                    "description": None,
+                    "tags": [],
+                    "columns": [],
+                },
+            ]
+        ),
+        encoding="utf-8",
+    )
+    catalog = _load_normalized_metadata(str(path))
+    assert catalog["pkg___res"] is catalog["res"]
+    entry = catalog["res"]
+    # The title OrQA's Solr cores index: the dataset title, then the file's own name.
+    assert entry["title"] == "Dataset title File name" and entry["resource_name"] == "File name"
+    assert entry["description"] == "About it. This file."
+    assert entry["tags"] == ("budget",)
+    assert entry["columns"] == ("City ", "Total")
+    assert entry["column_descriptions"] == ("Where",)
+    assert catalog["ods-id"]["title"] == "ODS title" and catalog["ods-id"]["columns"] == ()

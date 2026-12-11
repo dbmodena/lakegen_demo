@@ -45,6 +45,9 @@ class Lake:
         starters: The starter questions file, relative to the repository root.
         catalogue: The portal's note on its catalogue fields (what the titles are, who the
             publisher is), for the table selector.
+        orqa_metadata: OrQA's normalized metadata of the lake (one record per table, its
+            ``columns`` the table's own header), read by the DuckDB retriever's catalogue
+            instead of the raw crawl files; None for a lake without one.
     """
 
     name: str
@@ -57,6 +60,7 @@ class Lake:
     statistics_file: str
     starters: str | None
     catalogue: str = ""
+    orqa_metadata: str | None = None
 
     @property
     def solr_core(self) -> str:
@@ -207,6 +211,7 @@ def lakes() -> tuple[Lake, ...]:
                 statistics_file=entry["statistics_file"],
                 starters=entry.get("starters"),
                 catalogue=str(entry.get("catalogue") or "").strip(),
+                orqa_metadata=entry.get("orqa_metadata"),
             )
         )
     return tuple(found)

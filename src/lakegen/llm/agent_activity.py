@@ -33,12 +33,12 @@ def format_phase2_solr_results(
     return "\n".join(lines)
 
 
-PHASE2_TOOL_LABELS = {
-    "search_tables": "Search tables",
-    "inspect_columns": "Inspect columns",
-    "preview_data": "Preview rows",
-    "check_join_union": "Check join/union",
-    "confirm_table_selection": "Confirm table selection",
+# What the stream calls each tool of the coder, the one agent that streams
+# through these blocks; another tool is called by its name.
+TOOL_LABELS = {
+    "inspect_data": "Inspect data",
+    "run_analysis": "Run analysis",
+    "reject_data": "Reject tables",
 }
 
 
@@ -88,9 +88,9 @@ def format_phase2_tool_output(tool_output: Any) -> str:
 def format_phase2_tool_call(event: Any, call_number: int) -> str:
     """The markdown block announcing a tool call: its number, label, tool and arguments."""
     tool_name = getattr(event, "tool_name", "unknown_tool")
-    label = PHASE2_TOOL_LABELS.get(tool_name, "Run tool")
+    label = TOOL_LABELS.get(tool_name, tool_name)
     args = format_phase2_tool_args(event)
-    output = f"\n\n**Phase 2 tool #{call_number}: {label}**\n- Tool: `{tool_name}`\n"
+    output = f"\n\n**Tool #{call_number}: {label}**\n- Tool: `{tool_name}`\n"
     if args == "No arguments":
         return output + "- Args: `No arguments`\n"
     return output + f"- Args:\n```json\n{args}\n```\n"
@@ -104,9 +104,7 @@ def format_phase2_tool_result(event: Any, call_number: int) -> str:
     status = "error" if is_error else "done"
     output = format_phase2_tool_output(tool_output)
 
-    result = (
-        f"\n**Phase 2 tool #{call_number} result**\n- Tool: `{tool_name}`\n- Status: `{status}`\n"
-    )
+    result = f"\n**Tool #{call_number} result**\n- Tool: `{tool_name}`\n- Status: `{status}`\n"
     if output:
         result += f"\n```text\n{output}\n```\n"
     return result

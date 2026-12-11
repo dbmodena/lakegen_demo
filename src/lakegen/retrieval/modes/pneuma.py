@@ -151,12 +151,23 @@ class PneumaRetriever:
     # ---------------------------------------------------------------- Pneuma
 
     def _pneuma_candidates(self, question: str, limit: int) -> list[tuple[str, dict[str, Any]]]:
-        """Query the index and resolve its ordered table IDs to documents."""
+        """Query the index and resolve its ordered table IDs to the first ``limit`` documents.
+
+        Pneuma is asked for ``pneuma_documents`` documents when that is more than
+        ``limit``, since several of its documents can belong to one table.
+
+        Args:
+            question: The question.
+            limit: The most distinct tables kept.
+
+        Returns:
+            (Pneuma table id, catalogue document) pairs, Pneuma's order, distinct tables.
+        """
         response = self.client.query_index(
             self.config.pneuma_index_name,
             question,
-            k=limit,
-            n=self.config.candidate_multiplier,
+            k=max(limit, self.config.pneuma_documents or 0),
+            n=self.config.pneuma_pool_multiplier or self.config.candidate_multiplier,
             alpha=self.config.alpha,
         )
         ordered: list[tuple[str, dict[str, Any]]] = []

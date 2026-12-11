@@ -31,12 +31,7 @@
     },
     {
       "elements": [],
-      "message": "The Data Architect rejected the generated keywords.\n\nFeedback: the keywords only find fishing licences\n\n🔄 **Auto-correcting:** Sending feedback to Phase 1 for new keywords..."
-    },
-    {
-      "open": false,
-      "output": "Keywords rejected: the keywords only find fishing licences",
-      "step_update": "Phase 2 - Table Selection"
+      "message": "The Data Architect rejected the generated keywords: the keywords only find fishing licences\n\nGenerating new keywords from this feedback…"
     },
     {
       "step": "Phase 1 - Keyword Generation",
@@ -69,26 +64,18 @@
     },
     {
       "answer": "approve",
-      "ask_choice": "Review selected tables:\n\n- `gold.csv`\n\n**Reasoning:**\nThe selection covers the question.",
+      "ask_choice": "Review selected tables:\n\n- **gold** · `gold.csv`\n\n**Reasoning:** The selection covers the question.",
       "buttons": [
         "Approve and run code",
         "Recalculate tables"
       ]
     },
     {
-      "open": false,
-      "output": "**Candidate tables**\n1. `gold.csv` - gold\n2. `other.csv` - No title\n\n**Selected tables**\n\n- `gold.csv`\n\n**Architect reasoning**\n\nThe selection covers the question.\n\n**Activity log**\n\ntrace\n\n**Metadata**\n\n- Approval hint: _none_\n- Total tokens: `8`",
-      "step_update": "Phase 2 - Table Selection"
-    },
-    {
       "step": "Phase 3 - Code Generation & Execution",
       "type": "run"
     },
     {
-      "stream": "\n\n## Attempt 1\n"
-    },
-    {
-      "output": "### Attempt 1 - success\n\n```text\n42\n```\n\n- tokens: `6`",
+      "output": "**Attempt 1 · success** · tokens `6`\n\n```text\n42\n```",
       "step_done": "Phase 3 - Code Generation & Execution"
     },
     {
@@ -96,7 +83,7 @@
       "type": "llm"
     },
     {
-      "output": "There are 42 parks.",
+      "output": "",
       "step_done": "Phase 4 - Synthesis"
     },
     {
@@ -104,7 +91,7 @@
         "generated_code.py",
         "execution_output.txt"
       ],
-      "message": "### Final Result\nThere are 42 parks.\n\n**Code generation and execution attempts**\n- Attempt `1`: success; tokens: `6`\n\n- Total tokens: `6`\n\n**Synthesized answer**\n\n- Tokens: `3`"
+      "message": "There are 42 parks.\n\nFiles: generated_code.py · execution_output.txt\n\n_Tokens: keywords 4 · selection 8 · code 6 · answer 3_"
     }
   ]
 }

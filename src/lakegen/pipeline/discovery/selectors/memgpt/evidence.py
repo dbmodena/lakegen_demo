@@ -17,7 +17,7 @@ rejected or added a table on them. ``evidence_profile`` writes, from the whole t
   search     the question's and the requirements' words found in the text values, with the column
              and an example (``SEARCH_HEADER``); the cards read them as values (``searched``)
 
-Validated in experiments/profile_lab (2026-10-22, 400 questions).
+Validated in legacy/experiments/profile_lab (2026-10-22, 400 questions).
 """
 
 from __future__ import annotations

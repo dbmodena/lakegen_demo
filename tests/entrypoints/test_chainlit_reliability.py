@@ -329,3 +329,30 @@ async def test_unified_rejection_feedback_and_memory_reach_the_next_round(monkey
     assert f"Architect feedback: {rejection}." in second["hint"]
     assert second["state"].carried_tables == ["kept.parquet"]
     assert len(logged) == 1
+
+
+@pytest.mark.asyncio
+async def test_settings_update_confirms_in_a_toast_so_the_starters_stay(monkeypatch):
+    """A message would start the conversation and take the starter questions off the page."""
+    toasts, stored = [], []
+
+    async def send_toast(message, type="info"):
+        toasts.append((message, type))
+
+    monkeypatch.setattr(
+        chainlit_app, "get_runtime_settings", lambda: SimpleNamespace(solr_core="nyc")
+    )
+    monkeypatch.setattr(chainlit_app, "set_runtime_settings", stored.append)
+    monkeypatch.setattr(
+        chainlit_app.cl, "Message", lambda **_k: pytest.fail("a chat message was sent")
+    )
+    monkeypatch.setattr(
+        chainlit_app.cl, "context", SimpleNamespace(emitter=SimpleNamespace(send_toast=send_toast))
+    )
+
+    await chainlit_app.on_settings_update({"retrieval_mode": "keyword", "use_unified_agent": True})
+
+    assert [runtime.retrieval.mode for runtime in stored] == ["keyword"]
+    assert stored[0].solr_core == "nyc" and stored[0].use_unified_agent
+    assert len(toasts) == 1 and toasts[0][1] == "success"
+    assert "keyword retriever" in toasts[0][0] and "unified agent" in toasts[0][0]

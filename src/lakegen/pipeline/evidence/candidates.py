@@ -152,7 +152,9 @@ def format_candidate_context(
     return "\n\n".join(blocks) + ("\n" if blocks else "")
 
 
-def rejection_feedback_hint(reasoning: str, kept_tables: list[str]) -> str:
+def rejection_feedback_hint(
+    reasoning: str, kept_tables: list[str], *, grep_command: bool = False
+) -> str:
     """The next discovery round's hint after the architect rejected this one.
 
     Shared by the batch service and the chat UI so both hand the agent the
@@ -162,10 +164,27 @@ def rejection_feedback_hint(reasoning: str, kept_tables: list[str]) -> str:
     Args:
         reasoning: The architect's reason for rejecting the round.
         kept_tables: The tables kept from the rejected round.
+        grep_command: Whether the writer writes a grep command (the ``grep``
+            retrieval mode) rather than keywords.
 
     Returns:
         The hint for the next discovery round.
     """
+    if grep_command:
+        if not kept_tables:
+            return (
+                "The previous grep search led to bad tables. Architect "
+                f"feedback: {reasoning}. Write a completely different grep search: "
+                "other words the needed table's catalogue entry or column names would use, "
+                "or other values its rows would store."
+            )
+        return (
+            "The previous attempt already found tables that "
+            "satisfy part of the question; those are kept and "
+            f"need not be found again. Architect feedback: {reasoning}. "
+            "Write a grep search whose alternatives target only what is still "
+            "missing, as that table's catalogue entry, column names or rows would hold it."
+        )
     if not kept_tables:
         return (
             "The previous keywords led to bad tables. Architect "

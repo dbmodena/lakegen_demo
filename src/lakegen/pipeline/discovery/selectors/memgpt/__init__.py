@@ -18,16 +18,16 @@ them holds none of the requirements and leaves it out when both answers agree. T
 answer the question, each with what differs; the selection itself stays. Since 2026-10-22 an
 inspection shows what the whole table holds (``evidence``: years kept as integers, ranges, frequent
 values, the step of the dates, the question's words found in the values), and a requirement that
-names only the portal's own place is waived (experiments/profile_lab).
+names only the portal's own place is waived (legacy/experiments/profile_lab).
 
-Validated in experiments/selector_lab as arm ``memgpt2b`` on gpt-oss-20b, over frozen retrieval
+Validated in legacy/experiments/selector_lab as arm ``memgpt2b`` on gpt-oss-20b, over frozen retrieval
 contexts of the five lakes: exact selections 0.66 against the judge's 0.38 on the same 50
 questions (OCI dedicated endpoint), 0.54 against 0.30 on 127 questions, 97 of them needing two
 tables or more (OCI on demand).
 
 ``agent`` runs the loop and the tools, ``contrast`` checks the selection against its look-alikes,
-``drop`` leaves out a selected table that holds nothing (experiments/coverage_lab), ``alternatives``
-offers the other selections that also answer (experiments/alternatives_lab), ``evidence`` adds the
+``drop`` leaves out a selected table that holds nothing (legacy/experiments/coverage_lab), ``alternatives``
+offers the other selections that also answer (legacy/experiments/alternatives_lab), ``evidence`` adds the
 whole table's evidence to a profile, ``memory`` keeps and renders the state, ``items`` turns
 the periods and named items of a question into requirements that need evidence, ``tables``
 profiles tables and measures how two combine, ``text`` holds the word matching they share. A

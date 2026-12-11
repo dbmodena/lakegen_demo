@@ -6,7 +6,7 @@ their retrieval order, and none is added or dropped. The production default
 (config.DEFAULT_RERANK_MODEL) is Cohere ``rerank-v4.0-fast`` on OCI: over the top 20 it cost about 0.1 s per search
 and, on 100-question UK and NYC benchmarks, raised Recall@10 and Hit@1 for
 semantic, keyword, and the hybrid (keyword/duckdb + semantic) retrievers on UK
-(experiments/rerank_lab). Deeper pools (50-500) were no better: the reranker
+(legacy/experiments/rerank_lab). Deeper pools (50-500) were no better: the reranker
 ignores retrieval order, so tables from deep in the list displaced the right
 ones more often than they surfaced them.
 

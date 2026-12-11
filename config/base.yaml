@@ -43,7 +43,7 @@ discovery:
 
 retrieval:
   # keyword | semantic | hybrid | pneuma | pneuma_seeker | duckdb_agentic |
-  # hybrid_duckdb_semantic. A block below is accepted only for the modes that
+  # hybrid_duckdb_semantic | grep. A block below is accepted only for the modes that
   # read it: hybrid for hybrid and hybrid_duckdb_semantic; rerank for keyword,
   # semantic, hybrid and hybrid_duckdb_semantic; pneuma for pneuma and
   # pneuma_seeker; seeker for pneuma_seeker; duckdb for duckdb_agentic and

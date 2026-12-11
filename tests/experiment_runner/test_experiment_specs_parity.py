@@ -1,4 +1,4 @@
-"""The specs under experiments/specs reproduce the jobs their shell scripts submitted.
+"""The old specs (tests/golden/fixtures/specs) reproduce the jobs their shell scripts submitted.
 
 Each cell is passed through the API's own resolver, as a submission would
 be, and compared with the configuration stored in the job the old script
@@ -29,7 +29,7 @@ from experiment_runner.legacy import config_differences, resolve_as_submission
 from experiment_runner.spec import ExperimentSpec, expand
 
 ROOT = Path(__file__).resolve().parents[2]
-SPECS = sorted((ROOT / "experiments" / "specs").glob("*.yaml"))
+SPECS = sorted((ROOT / "tests" / "golden" / "fixtures" / "specs").glob("*.yaml"))
 STORED = json.loads(
     (ROOT / "tests" / "golden" / "fixtures" / "configs" / "stored_job_configs.json").read_text(
         encoding="utf-8"

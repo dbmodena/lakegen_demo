@@ -19,9 +19,9 @@ class StageHooks:
 
     Attributes:
         stream: Receives the text a phase streams (the architect's turns, the selector).
-        stream_placeholder: Receives the keyword writer's or the coder's streamed output,
-            as markdown.
-        reasoning_placeholder: Receives the model's reasoning, as markdown.
+        stream_placeholder: Receives the keyword writer's or the coder's streamed output:
+            each ``markdown(text)`` call hands the whole text so far.
+        reasoning_placeholder: Receives the model's reasoning, the same way.
         cancel_check: Raises when the person stopped the run; the phases call it between steps.
         tool_call: Receives each tool call of the table selector (``domain.types.ToolCall``),
             to show as a step.
